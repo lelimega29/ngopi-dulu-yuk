@@ -429,3 +429,4 @@ select.field { cursor: pointer; }
 .hidden { display: none !important; }
 @media (min-width: 768px) { .bottom-nav { display: none; } }
 .dark .menu-thumb { filter: saturate(.85) brightness(.88); }
+.step-num { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; border-radius: 999px; background: var(--crema); color: #fff; font-size: 10px; font-weight: 900; }
