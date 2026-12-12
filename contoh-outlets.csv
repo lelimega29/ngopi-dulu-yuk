@@ -1,0 +1,4 @@
+id,brand,name,address,hours,premium
+101,Kopi Kenangan,Kopi Kenangan Stasiun Sudirman,"Stasiun Sudirman, Jakarta Pusat",06:00 - 21:00,true
+102,Tomoro Coffee,Tomoro Coffee Buah Batu,"Jl. Buah Batu No. 101, Bandung",07:00 - 22:00,false
+103,Fore Coffee,Fore Coffee Galaxy,"Jl. Raya Galaxy, Surabaya",07:00 - 22:00,false
