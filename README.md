@@ -11,7 +11,7 @@ pesanan, dan admin. Tanpa Supabase, situs tetap jalan dalam mode lokal (data di 
    Pilih region **Singapore** agar cepat dari Indonesia.
 2. **Buat database:** buka *SQL Editor* → *New query* → tempel isi `supabase/schema.sql` → **Run**.
 3. **Isi data awal:** *New query* lagi → tempel isi `supabase/seed.sql` → **Run**.
-   (Berisi menu, password WiFi, dan pengumuman contoh dari `data.js`.)
+   (Berisi menu, outlet contoh, password WiFi, dan pengumuman contoh dari `data.js`.)
 4. **Ambil kunci:** *Project Settings → API Keys* (atau tombol **Connect**). Salin:
    - **Project URL** → `https://xxxx.supabase.co`
    - **Publishable key** (`sb_publishable_...`) atau **anon public key**
@@ -32,9 +32,15 @@ pesanan, dan admin. Tanpa Supabase, situs tetap jalan dalam mode lokal (data di 
 7. Upload folder ini ke hosting statis (Netlify, Vercel, GitHub Pages, cPanel) dan buka situsnya.
    Admin Panel: menu sidebar **Admin Panel** atau `https://situsmu/?admin=1` → login email + password admin.
 
-### Update: outlet diketik manual
-Jika database dibuat sebelum update ini, jalankan **sekali** isi `supabase/update-outlet-manual.sql`
-di SQL Editor (aman, tidak menghapus data). Tanpa ini, pesanan akan gagal dengan pesan "Outlet tidak ditemukan".
+### Update: pilihan outlet dari daftar
+Jika database dibuat sebelum update ini, jalankan **sekali** isi `supabase/update-outlet-list.sql`
+di SQL Editor (aman, tidak menghapus data). File ini menambah kolom `city` ke tabel `outlets`.
+
+### Import daftar outlet asli (CSV)
+File di folder `data-outlet/` (mis. `outlets-jakarta.csv`) sudah sesuai kolom tabel `outlets`.
+*Table Editor → outlets → Insert → Import data from CSV* → pilih file → Import.
+ID outlet: Kopi Kenangan 100001+, Tomoro Coffee 200001+, Fore Coffee 300001+ (tidak bentrok dengan outlet contoh 1–25).
+Setelah outlet asli masuk, outlet contoh bisa dihapus: `delete from public.outlets where id between 1 and 25;`
 
 ## B. Mengelola data sehari-hari (di Supabase → *Table Editor*)
 
@@ -42,7 +48,7 @@ di SQL Editor (aman, tidak menghapus data). Tanpa ini, pesanan akan gagal dengan
 |---|---|---|
 | Menu, harga, foto, best seller | `products` | `image_url` = link foto; `bundle` = isi paket (JSON) |
 | Stok habis/ready | `products.available` | atau lewat **Admin Panel → Stok Menu** |
-| Daftar kota (pilihan outlet) | `CITIES` di `data.js` | Pelanggan pilih brand → kota → ketik sendiri nama outlet terdekat. Tabel `outlets` tidak dipakai lagi |
+| Outlet | `outlets` | Pelanggan pilih brand → kota → outlet. Kolom `city` = isi pilihan kota; `premium = true` → "Outlet Mahal" (+Rp2.000/item) |
 | Password WiFi harian | `settings` key `wifi` | `{"Kopi Kenangan": ["pass1","pass2"], ...}` |
 | Pengumuman / toko buka-tutup | `settings` key `announcement` | `status`: `"BUKA"` / `"TUTUP"` |
 | Status pesanan | Admin Panel | **Selesai** → cashback poin otomatis masuk; **Batal** → poin yang dipakai dikembalikan |
@@ -54,7 +60,7 @@ Setelah mengubah `schema.sql`, jalankan ulang file itu di SQL Editor (aman, tida
 
 ## C. Keamanan (sudah diatur oleh `schema.sql`)
 
-- Semua tabel memakai **Row Level Security**. Pengunjung hanya bisa *membaca* menu dan settings.
+- Semua tabel memakai **Row Level Security**. Pengunjung hanya bisa *membaca* menu, outlet, dan settings.
 - Data customer, pesanan, poin, dan bukti share **tidak bisa dibaca langsung** — hanya lewat fungsi
   server (login PIN, check-in, order, lacak) atau oleh admin.
 - PIN disimpan sebagai hash bcrypt, bukan teks asli.

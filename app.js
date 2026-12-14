@@ -76,6 +76,18 @@ const SupaAPI = {
         if (error) throw new Error(error.message);
         return data;
     },
+    async loadOutlets(brand) {
+        // Supabase membatasi 1000 baris per permintaan → ambil bertahap
+        const all = [], step = 1000;
+        for (let from = 0; ; from += step) {
+            const { data, error } = await SB.from('outlets').select('id,brand,city,name,address,hours,premium')
+                .eq('brand', brand).order('city').order('name').order('id').range(from, from + step - 1);
+            if (error) throw error;
+            all.push(...data);
+            if (data.length < step) break;
+        }
+        return all.map(x => ({ id: Number(x.id), brand: x.brand, city: x.city || 'Lainnya', name: x.name, address: x.address, hours: x.hours || '', premium: !!x.premium }));
+    },
     async loadCatalog() {
         const [p, s] = await Promise.all([
             SB.from('products').select('*').order('sort_order').order('id'),
@@ -150,6 +162,7 @@ const LocalAPI = {
     accounts() { return store.get('accounts', {}); },
     save(a) { store.set('accounts', a); },
     orders() { return store.get('orders', []); },
+    async loadOutlets(brand) { return (OUTLETS[brand] || []).map(o => ({ ...o, brand, city: o.city || 'Lainnya', premium: !!o.premium })); },
     async loadCatalog() {
         const stock = store.get('stock', {});
         PRODUCTS.forEach(p => { if (p.id in stock) p.available = stock[p.id]; });
@@ -238,7 +251,7 @@ const LocalAPI = {
         const code = 'NDY-' + Date.now().toString(36).toUpperCase().slice(-6);
         const order = {
             code, customer_name: payload.name, customer_phone: normPhone(payload.phone), account_phone: acc, brand: payload.brand,
-            outlet_id: null, outlet_name: outletLabel(selectedOutlet), method: payload.method, address: payload.address, pickup: payload.pickup,
+            outlet_id: selectedOutlet.id, outlet_name: selectedOutlet.name, method: payload.method, address: payload.address, pickup: payload.pickup,
             items: cart.map(c => ({ product_id: c.pid, name: c.name, category: c.category, price: c.price + (c.sizeUpcharge || 0), size: c.size, temp: c.temp, ice: c.ice, sugar: c.sugar, note: c.note, slots: c.slots || null, detail: itemDetailText(c) })),
             subtotal: t.subtotal, jasdor: t.jasdor, delivery: t.delivery, loyalty_disc: t.loyaltyDisc, share_disc: t.shareDisc, point_disc: t.pointDisc,
             total: t.total, cashback: t.cashback, status: 'Diterima', points_awarded: false, created_at: new Date().toISOString()
@@ -277,7 +290,9 @@ let activeWifiBrand = selectedBrand;
 let cart = store.get('cart', []);
 let pendingBrand = null;
 let selectedOutlet = store.get('outlet_' + selectedBrand, null);
-let outletDraft = { brand: null, city: '' };
+let outletDraft = { brand: null, city: '', page: 1 };
+const OUTLETS_PER_PAGE = 10;
+const outletCache = {};
 let pendingOutlet = null;
 let currentItem = null;
 let currentOpts = {};
@@ -436,7 +451,7 @@ const CAT_VISUAL = [
 const catVisual = (cat) => CAT_VISUAL.find(v => String(cat).toLowerCase().includes(v[0]));
 const brandProducts = () => PRODUCTS.filter(p => p.brand === selectedBrand);
 const isAvailable = (p) => p.available !== false;
-const extraPrice = () => 0;
+const extraPrice = () => selectedOutlet && selectedOutlet.premium ? CONFIG.premiumOutletSurcharge : 0;
 const productById = (id) => PRODUCTS.find(x => x.id === Number(id));
 
 function renderMenu() {
@@ -567,76 +582,115 @@ function confirmAddBundlingToCart() {
 }
 
 // ---------------------------- OUTLET ----------------------------
-// Pelanggan memilih brand → kota → mengetik sendiri nama outlet terdekat.
-// Outlet disimpan per brand: { name, city }
-const OTHER_CITY = '__other__';
+// Pelanggan memilih brand → kota → outlet dari daftar (tabel `outlets`).
 function validOutlet(o) {
-    if (!o || typeof o.name !== 'string' || typeof o.city !== 'string') return null;
-    const name = o.name.trim().slice(0, 80), city = o.city.trim().slice(0, 40);
-    return name.length >= 3 && city.length >= 2 ? { name, city } : null;
+    return o && Number.isFinite(Number(o.id)) && typeof o.name === 'string' && typeof o.city === 'string' ? o : null;
 }
-const outletLabel = o => o ? `${o.name} (${o.city})` : '';
+function outletStatus(hours) {
+    const m = String(hours || '').match(/(\d{1,2})[:.](\d{2})\s*-\s*(\d{1,2})[:.](\d{2})/);
+    if (!m) return null;
+    const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
+    const open = +m[1] * 60 + +m[2], close = +m[3] * 60 + +m[4];
+    return close >= open ? (cur >= open && cur < close) : (cur >= open || cur < close);
+}
 function renderOutletHeader() {
     const o = selectedOutlet;
     $('currentOutletName').innerText = o ? o.name : 'Pilih Outlet';
+    $('headerPremiumBadge').classList.toggle('hidden', !(o && o.premium));
     const det = $('headerOutletDetails');
     det.classList.toggle('hidden', !o); det.classList.toggle('flex', !!o);
-    if (o) $('currentOutletAddress').innerText = o.city;
+    if (o) { $('currentOutletAddress').innerText = o.address || o.city; $('currentOutletHours').innerText = o.hours || '-'; }
+}
+async function brandOutlets(brand) {
+    if (!outletCache[brand]) outletCache[brand] = API.loadOutlets(brand).catch(e => { delete outletCache[brand]; throw e; });
+    return outletCache[brand];
 }
 function openOutletPicker() {
     const cur = selectedOutlet || validOutlet(store.get('outlet_' + selectedBrand, null));
-    outletDraft = { brand: selectedBrand, city: cur ? cur.city : '' };
-    $('outletNameInput').value = cur ? cur.name : '';
+    outletDraft = { brand: selectedBrand, city: cur ? cur.city : '', page: 1 };
+    $('outletSearchInput').value = '';
     renderOutletPicker();
 }
-function renderOutletPicker() {
+async function renderOutletPicker() {
     const d = outletDraft;
     $('outletBrandOptions').innerHTML = BRANDS.map(b => `
         <button type="button" class="opt ${b.name === d.brand ? 'active' : ''}" onclick="pickOutletBrand('${b.name}')">
             <span class="block text-base leading-none">${b.emoji}</span><span class="block mt-1 leading-tight">${esc(b.name)}</span>
         </button>`).join('');
-    const known = CITIES.includes(d.city);
-    const sel = $('outletCitySelect');
-    sel.innerHTML = '<option value="">— Pilih kota —</option>' +
-        CITIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') +
-        `<option value="${OTHER_CITY}">Kota lainnya (ketik sendiri)</option>`;
-    sel.value = d.city ? (known ? d.city : OTHER_CITY) : '';
-    const other = sel.value === OTHER_CITY;
-    $('outletCityOtherWrap').classList.toggle('hidden', !other);
-    if (other && !$('outletCityOther').value) $('outletCityOther').value = known ? '' : d.city;
-    $('outletNameInput').placeholder = `Contoh: ${d.brand} Stasiun Sudirman`;
     const last = validOutlet(store.get('outlet_' + d.brand, null));
     const showLast = last && !(selectedOutlet && d.brand === selectedBrand);
     $('lastOutletBanner').classList.toggle('hidden', !showLast);
-    if (showLast) { $('lastOutletName').innerText = last.name; $('lastOutletAddr').innerText = last.city; }
+    if (showLast) { $('lastOutletName').innerText = last.name; $('lastOutletAddr').innerText = last.address || last.city; }
+    const sel = $('outletCitySelect');
+    sel.innerHTML = '<option value="">Memuat kota...</option>'; sel.disabled = true;
+    $('outletList').innerHTML = '<p class="text-center text-xs text-kopi-500 py-6"><i class="fa-solid fa-spinner fa-spin"></i> Memuat outlet...</p>';
+    let list;
+    try { list = await brandOutlets(d.brand); }
+    catch (e) { console.error(e); $('outletList').innerHTML = '<p class="text-center text-xs text-red-500 py-6">Gagal memuat outlet. Coba lagi.</p>'; return; }
+    if (d !== outletDraft) return;   // pilihan sudah berubah selama memuat
+    const counts = {};
+    list.forEach(o => counts[o.city] = (counts[o.city] || 0) + 1);
+    const cities = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'id'));
+    if (d.city && !counts[d.city]) d.city = '';
+    sel.innerHTML = `<option value="">— Pilih kota (${cities.length} kota) —</option>` +
+        cities.map(c => `<option value="${esc(c)}">${esc(c)} (${counts[c]})</option>`).join('');
+    sel.value = d.city; sel.disabled = false;
+    renderOutletList();
 }
 function pickOutletBrand(name) {
     if (outletDraft.brand === name) return;
-    outletDraft.brand = name;
     const last = validOutlet(store.get('outlet_' + name, null));
-    $('outletNameInput').value = last ? last.name : '';
-    if (last) { outletDraft.city = last.city; $('outletCityOther').value = ''; }
+    outletDraft = { brand: name, city: last ? last.city : '', page: 1 };
+    $('outletSearchInput').value = '';
     renderOutletPicker();
 }
 function onOutletCityChange() {
-    const v = $('outletCitySelect').value;
-    outletDraft.city = v === OTHER_CITY ? $('outletCityOther').value.trim() : v;
-    $('outletCityOtherWrap').classList.toggle('hidden', v !== OTHER_CITY);
-    if (v === OTHER_CITY) $('outletCityOther').focus();
+    outletDraft.city = $('outletCitySelect').value;
+    outletDraft.page = 1;
+    renderOutletList();
 }
+async function renderOutletList() {
+    const d = outletDraft;
+    const box = $('outletList');
+    const kw = ($('outletSearchInput').value || '').trim().toLowerCase();
+    if (!d.city && !kw) {
+        box.innerHTML = '<p class="text-center text-xs text-kopi-500 py-6"><i class="fa-solid fa-city"></i> Pilih kota dulu, atau langsung cari nama outlet.</p>';
+        $('outletCountLabel').innerText = '';
+        $('outletPageInfo').innerText = 'Halaman 1 / 1'; $('prevPageBtn').disabled = $('nextPageBtn').disabled = true;
+        return;
+    }
+    let all;
+    try { all = await brandOutlets(d.brand); } catch { return; }
+    const list = all.filter(o => (!d.city || o.city === d.city) && (!kw || (o.name + ' ' + o.address).toLowerCase().includes(kw)));
+    const pages = Math.max(1, Math.ceil(list.length / OUTLETS_PER_PAGE));
+    d.page = Math.min(Math.max(1, d.page), pages);
+    const slice = list.slice((d.page - 1) * OUTLETS_PER_PAGE, d.page * OUTLETS_PER_PAGE);
+    $('outletCountLabel').innerText = `(${list.length} outlet)`;
+    box.innerHTML = slice.length ? slice.map(o => {
+        const open = outletStatus(o.hours);
+        const active = selectedOutlet && selectedOutlet.id === o.id && d.brand === selectedBrand;
+        return `
+        <button class="outlet-item ${active ? 'active' : ''}" onclick="chooseOutlet(${o.id})">
+            <div class="flex items-start gap-1.5">
+                <p class="font-extrabold text-sm flex-1">${esc(o.name)} ${o.premium ? '<span class="premium-badge align-middle">Outlet Mahal</span>' : ''}</p>
+                ${open === null ? '' : `<span class="open-badge ${open ? 'is-open' : 'is-closed'}">${open ? 'Buka' : 'Tutup'}</span>`}
+            </div>
+            <p class="text-[11px] font-bold text-crema-600 dark:text-crema-300 mt-0.5"><i class="fa-regular fa-clock text-[9px]"></i> ${esc(o.hours || 'Jam operasional tidak tersedia')}</p>
+            <p class="text-[11px] text-kopi-500 dark:text-kopi-200 mt-1">${esc(o.address)}</p>
+        </button>`;
+    }).join('') : '<p class="text-center text-xs text-kopi-500 py-6">Outlet tidak ditemukan.</p>';
+    $('outletPageInfo').innerText = `Halaman ${d.page} / ${pages}`;
+    $('prevPageBtn').disabled = d.page <= 1;
+    $('nextPageBtn').disabled = d.page >= pages;
+}
+function changeOutletPage(delta) { outletDraft.page += delta; renderOutletList(); }
 function confirmLastOutlet() {
     const last = validOutlet(store.get('outlet_' + outletDraft.brand, null));
     if (last) commitOutlet(outletDraft.brand, last);
 }
-function saveOutlet() {
-    const brand = outletDraft.brand;
-    const v = $('outletCitySelect').value;
-    const city = (v === OTHER_CITY ? $('outletCityOther').value : v).trim();
-    const name = $('outletNameInput').value.trim();
-    if (!brand) return showValidationAlert('Pilih brand terlebih dahulu!');
-    if (city.length < 2) { (v === OTHER_CITY ? $('outletCityOther') : $('outletCitySelect')).focus(); return showValidationAlert('Pilih kota outlet terlebih dahulu!'); }
-    if (name.length < 3) { $('outletNameInput').focus(); return showValidationAlert('Ketik nama outlet terdekat (minimal 3 huruf)!'); }
-    commitOutlet(brand, validOutlet({ name, city }));
+async function chooseOutlet(id) {
+    const o = (await brandOutlets(outletDraft.brand)).find(x => x.id === id);
+    if (o) commitOutlet(outletDraft.brand, o);
 }
 function commitOutlet(brand, o) {
     closeModal('outletModal');
@@ -647,11 +701,22 @@ function commitOutlet(brand, o) {
     applyOutlet(o);
 }
 function applyOutlet(o) {
+    const prevPremium = !!(selectedOutlet && selectedOutlet.premium);
     selectedOutlet = o;
     store.set('outlet_' + selectedBrand, o);
-    renderOutletHeader(); renderMenu();
+    if (prevPremium !== !!o.premium && cart.length) {
+        const delta = o.premium ? CONFIG.premiumOutletSurcharge : -CONFIG.premiumOutletSurcharge;
+        cart.forEach(c => c.price += delta);
+        saveCart();
+    }
+    renderOutletHeader(); renderMenu(); updateCartUI();
     $('successOutletTitle').innerText = o.name;
-    $('successOutletAddr').innerText = `${selectedBrand} · ${o.city}`;
+    $('successOutletAddr').innerText = o.address || o.city;
+    const open = outletStatus(o.hours);
+    $('zoneWarningText').innerText = [
+        o.premium ? `⚠️ Outlet ini termasuk "Outlet Mahal": harga menu +${rp(CONFIG.premiumOutletSurcharge)} per item.` : '',
+        open === false ? `⚠️ Outlet ini sedang TUTUP (${o.hours}).` : ''
+    ].filter(Boolean).join('\n');
     openModal('outletSuccessModal');
     setTimeout(() => { closeModal('outletSuccessModal'); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 1700);
 }
@@ -1061,7 +1126,7 @@ function submitOrderViaWA() {
     if (method !== 'Pickup' && !address) { $('deliveryAddress').focus(); return showValidationAlert('Alamat lengkap pengiriman wajib diisi untuk metode Delivery!'); }
     const t = computeTotals();
     pendingOrder = {
-        brand: selectedBrand, outlet_name: selectedOutlet.name, outlet_city: selectedOutlet.city, method, address, name, phone,
+        brand: selectedBrand, outlet_id: selectedOutlet.id, method, address, name, phone,
         pickup: `${$('pickupHour').value}.${$('pickupMinute').value} ${$('optTimeZone').value}`,
         use_points: !!t.pointDisc, use_share: !!t.shareDisc,
         items: cart.map(c => ({ product_id: c.pid, size: c.size || null, temp: c.temp || null, ice: c.ice || null, sugar: c.sugar || null, note: c.note || '', slots: c.slots || null, detail: itemDetailText(c) }))
@@ -1137,7 +1202,7 @@ function openBestSeller() {
 const FAQS = [
     ['Apa itu Ngopi Dulu Yuk!?', 'Ngopi Dulu Yuk! adalah layanan jasa pemesanan kopi (Kopi Kenangan, Tomoro, Fore) dan makanan ringan dengan harga lebih hemat. Kami membantu kamu memesan tanpa perlu antre lama.'],
     ['Berapa biaya jasa pemesanan (Fee Jasdor)?', 'Fee Jasdor dimulai dari Rp500/item untuk menu satuan, dan Rp750/paket untuk menu hemat/bundling.'],
-    ['Bagaimana cara melakukan pemesanan?', '1. Pilih brand, kota, lalu ketik nama outlet terdekat.<br>2. Pilih menu dan masukkan ke keranjang.<br>3. Isi data diri dan waktu pickup/delivery.<br>4. Klik "Kirim Format Order ke Admin" via WhatsApp.'],
+    ['Bagaimana cara melakukan pemesanan?', '1. Pilih brand, kota, lalu outlet terdekat.<br>2. Pilih menu dan masukkan ke keranjang.<br>3. Isi data diri dan waktu pickup/delivery.<br>4. Klik "Kirim Format Order ke Admin" via WhatsApp.'],
     ['Metode pembayaran apa saja yang tersedia?', 'Kami menerima pembayaran melalui Scan QRIS (All Payment) yang akan dikirimkan oleh admin melalui WhatsApp setelah pesananmu dikonfirmasi.'],
     ['Apakah bisa pesan antar (Delivery)?', 'Bisa! Kami menyediakan opsi pengiriman menggunakan kurir instan (Grab/Gojek) atau menggunakan Tim Internal Ngopi Dulu Yuk! (area tertentu).'],
     ['Apa itu Ngopi Loyalty Card & Poin?', 'Kamu bisa mendapatkan poin dari setiap transaksi (Cashback Level), check-in harian, atau promo. Poin bisa ditukar potongan harga. Poin berlaku maksimal 2 bulan sejak diperoleh.'],

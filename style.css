@@ -430,3 +430,9 @@ select.field { cursor: pointer; }
 @media (min-width: 768px) { .bottom-nav { display: none; } }
 .dark .menu-thumb { filter: saturate(.85) brightness(.88); }
 .step-num { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; border-radius: 999px; background: var(--crema); color: #fff; font-size: 10px; font-weight: 900; }
+.open-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 9px; font-weight: 800; white-space: nowrap; }
+.open-badge::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+.open-badge.is-open { background: #DCFCE7; color: #15803D; }
+.open-badge.is-closed { background: #FFE4E6; color: #BE123C; }
+.dark .open-badge.is-open { background: #052E16; color: #86EFAC; }
+.dark .open-badge.is-closed { background: #4C0519; color: #FDA4AF; }

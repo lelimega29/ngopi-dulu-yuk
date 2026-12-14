@@ -60,26 +60,26 @@ on conflict (id) do update set brand = excluded.brand, category = excluded.categ
   description = excluded.description, bundle = excluded.bundle, shareable = excluded.shareable, best_seller = excluded.best_seller,
   available = excluded.available, image_url = excluded.image_url, sort_order = excluded.sort_order;
 
-insert into public.outlets (id, brand, name, address, hours, premium) values
-(1, 'Kopi Kenangan', 'Kopi Kenangan Kemang Raya', 'Jl. Kemang Raya No. 12, Jakarta Selatan', '07:00 - 22:00', false),
-(2, 'Kopi Kenangan', 'Kopi Kenangan Stasiun Sudirman', 'Stasiun Sudirman, Jakarta Pusat', '06:00 - 21:00', true),
-(3, 'Kopi Kenangan', 'Kopi Kenangan Margonda', 'Jl. Margonda Raya No. 88, Depok', '07:00 - 22:00', false),
-(4, 'Kopi Kenangan', 'Kopi Kenangan Dago', 'Jl. Ir. H. Juanda No. 40, Bandung', '07:00 - 22:00', false),
-(5, 'Kopi Kenangan', 'Kopi Kenangan Tunjungan Plaza', 'Tunjungan Plaza, Surabaya', '10:00 - 22:00', true),
-(6, 'Kopi Kenangan', 'Kopi Kenangan Malioboro', 'Jl. Malioboro No. 5, Yogyakarta', '07:00 - 22:00', false),
-(7, 'Kopi Kenangan', 'Kopi Kenangan BSD', 'Jl. Pahlawan Seribu, Tangerang Selatan', '07:00 - 22:00', false),
-(8, 'Kopi Kenangan', 'Kopi Kenangan Sunset Road', 'Jl. Sunset Road, Kuta, Bali', '08:00 - 22:00', true),
-(11, 'Tomoro Coffee', 'Tomoro Coffee Tebet', 'Jl. Tebet Raya No. 20, Jakarta Selatan', '07:00 - 22:00', false),
-(12, 'Tomoro Coffee', 'Tomoro Coffee Bekasi Barat', 'Jl. KH Noer Ali, Bekasi', '07:00 - 22:00', false),
-(13, 'Tomoro Coffee', 'Tomoro Coffee Buah Batu', 'Jl. Buah Batu No. 101, Bandung', '07:00 - 22:00', false),
-(14, 'Tomoro Coffee', 'Tomoro Coffee Darmo', 'Jl. Raya Darmo, Surabaya', '07:00 - 22:00', false),
-(15, 'Tomoro Coffee', 'Tomoro Coffee Panakkukang', 'Jl. Boulevard, Makassar', '08:00 - 22:00', true),
-(21, 'Fore Coffee', 'Fore Coffee Senopati', 'Jl. Senopati No. 50, Jakarta Selatan', '07:00 - 22:00', false),
-(22, 'Fore Coffee', 'Fore Coffee Grand Indonesia', 'Grand Indonesia Mall, Jakarta Pusat', '10:00 - 22:00', true),
-(23, 'Fore Coffee', 'Fore Coffee Riau Bandung', 'Jl. RE Martadinata, Bandung', '07:00 - 22:00', false),
-(24, 'Fore Coffee', 'Fore Coffee Galaxy', 'Jl. Raya Galaxy, Surabaya', '07:00 - 22:00', false),
-(25, 'Fore Coffee', 'Fore Coffee Medan Merdeka', 'Jl. Merdeka, Medan', '08:00 - 22:00', true)
-on conflict (id) do update set brand = excluded.brand, name = excluded.name, address = excluded.address, hours = excluded.hours, premium = excluded.premium;
+insert into public.outlets (id, brand, city, name, address, hours, premium) values
+(1, 'Kopi Kenangan', 'Jakarta Selatan', 'Kopi Kenangan Kemang Raya', 'Jl. Kemang Raya No. 12, Jakarta Selatan', '07:00 - 22:00', false),
+(2, 'Kopi Kenangan', 'Jakarta Pusat', 'Kopi Kenangan Stasiun Sudirman', 'Stasiun Sudirman, Jakarta Pusat', '06:00 - 21:00', true),
+(3, 'Kopi Kenangan', 'Depok', 'Kopi Kenangan Margonda', 'Jl. Margonda Raya No. 88, Depok', '07:00 - 22:00', false),
+(4, 'Kopi Kenangan', 'Bandung', 'Kopi Kenangan Dago', 'Jl. Ir. H. Juanda No. 40, Bandung', '07:00 - 22:00', false),
+(5, 'Kopi Kenangan', 'Surabaya', 'Kopi Kenangan Tunjungan Plaza', 'Tunjungan Plaza, Surabaya', '10:00 - 22:00', true),
+(6, 'Kopi Kenangan', 'Yogyakarta', 'Kopi Kenangan Malioboro', 'Jl. Malioboro No. 5, Yogyakarta', '07:00 - 22:00', false),
+(7, 'Kopi Kenangan', 'Tangerang Selatan', 'Kopi Kenangan BSD', 'Jl. Pahlawan Seribu, Tangerang Selatan', '07:00 - 22:00', false),
+(8, 'Kopi Kenangan', 'Denpasar', 'Kopi Kenangan Sunset Road', 'Jl. Sunset Road, Kuta, Bali', '08:00 - 22:00', true),
+(11, 'Tomoro Coffee', 'Jakarta Selatan', 'Tomoro Coffee Tebet', 'Jl. Tebet Raya No. 20, Jakarta Selatan', '07:00 - 22:00', false),
+(12, 'Tomoro Coffee', 'Bekasi', 'Tomoro Coffee Bekasi Barat', 'Jl. KH Noer Ali, Bekasi', '07:00 - 22:00', false),
+(13, 'Tomoro Coffee', 'Bandung', 'Tomoro Coffee Buah Batu', 'Jl. Buah Batu No. 101, Bandung', '07:00 - 22:00', false),
+(14, 'Tomoro Coffee', 'Surabaya', 'Tomoro Coffee Darmo', 'Jl. Raya Darmo, Surabaya', '07:00 - 22:00', false),
+(15, 'Tomoro Coffee', 'Makassar', 'Tomoro Coffee Panakkukang', 'Jl. Boulevard, Makassar', '08:00 - 22:00', true),
+(21, 'Fore Coffee', 'Jakarta Selatan', 'Fore Coffee Senopati', 'Jl. Senopati No. 50, Jakarta Selatan', '07:00 - 22:00', false),
+(22, 'Fore Coffee', 'Jakarta Pusat', 'Fore Coffee Grand Indonesia', 'Grand Indonesia Mall, Jakarta Pusat', '10:00 - 22:00', true),
+(23, 'Fore Coffee', 'Bandung', 'Fore Coffee Riau Bandung', 'Jl. RE Martadinata, Bandung', '07:00 - 22:00', false),
+(24, 'Fore Coffee', 'Surabaya', 'Fore Coffee Galaxy', 'Jl. Raya Galaxy, Surabaya', '07:00 - 22:00', false),
+(25, 'Fore Coffee', 'Medan', 'Fore Coffee Medan Merdeka', 'Jl. Merdeka, Medan', '08:00 - 22:00', true)
+on conflict (id) do update set brand = excluded.brand, city = excluded.city, name = excluded.name, address = excluded.address, hours = excluded.hours, premium = excluded.premium;
 
 insert into public.settings (key, value) values
 ('wifi', '{"Kopi Kenangan":["NgopiSantuy#01","KenanganManis","MantanTerindah"],"Tomoro Coffee":["TerimaKasih","TomoroLovers"],"Fore Coffee":["Foreveryone","ForeTheWin"]}'::jsonb),

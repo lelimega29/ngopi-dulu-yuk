@@ -31,6 +31,7 @@ const CONFIG = {
     feeJasdorPaket: 750,
     feeDeliveryOjol: 17000,
     feeDeliveryTim: 8000,
+    premiumOutletSurcharge: 2000,
     sizeLargeUpcharge: 7000,
     sharePromoDiscount: 2000,
     // Poin
@@ -128,15 +129,34 @@ let PRODUCTS = [
     { id: 391, brand: 'Fore Coffee', category: 'Foreveryone 1L', name: 'Aren Latte 1 Liter', price: 85000 }
 ];
 
-// Daftar kota untuk pilihan outlet — ubah sesuai area layananmu.
-// Pelanggan memilih kota, lalu mengetik sendiri nama outlet terdekat.
-// Pilihan "Kota lainnya" selalu ada di akhir agar pelanggan bisa mengetik kota sendiri.
-const CITIES = [
-    'Jakarta Pusat', 'Jakarta Selatan', 'Jakarta Barat', 'Jakarta Timur', 'Jakarta Utara',
-    'Bogor', 'Depok', 'Tangerang', 'Tangerang Selatan', 'Bekasi',
-    'Bandung', 'Semarang', 'Yogyakarta', 'Solo', 'Surabaya', 'Malang',
-    'Denpasar', 'Medan', 'Palembang', 'Makassar', 'Balikpapan'
-];
+// Outlet contoh (mode lokal tanpa Supabase). Di mode Supabase, daftar outlet diambil dari tabel `outlets`.
+// city = nama kota yang muncul di pilihan "Pilih Kota".
+const OUTLETS = {
+    'Kopi Kenangan': [
+        { id: 1, city: 'Jakarta Selatan', name: 'Kopi Kenangan Kemang Raya', address: 'Jl. Kemang Raya No. 12, Jakarta Selatan', hours: '07:00 - 22:00' },
+        { id: 2, city: 'Jakarta Pusat', name: 'Kopi Kenangan Stasiun Sudirman', address: 'Stasiun Sudirman, Jakarta Pusat', hours: '06:00 - 21:00', premium: true },
+        { id: 3, city: 'Depok', name: 'Kopi Kenangan Margonda', address: 'Jl. Margonda Raya No. 88, Depok', hours: '07:00 - 22:00' },
+        { id: 4, city: 'Bandung', name: 'Kopi Kenangan Dago', address: 'Jl. Ir. H. Juanda No. 40, Bandung', hours: '07:00 - 22:00' },
+        { id: 5, city: 'Surabaya', name: 'Kopi Kenangan Tunjungan Plaza', address: 'Tunjungan Plaza, Surabaya', hours: '10:00 - 22:00', premium: true },
+        { id: 6, city: 'Yogyakarta', name: 'Kopi Kenangan Malioboro', address: 'Jl. Malioboro No. 5, Yogyakarta', hours: '07:00 - 22:00' },
+        { id: 7, city: 'Tangerang Selatan', name: 'Kopi Kenangan BSD', address: 'Jl. Pahlawan Seribu, Tangerang Selatan', hours: '07:00 - 22:00' },
+        { id: 8, city: 'Denpasar', name: 'Kopi Kenangan Sunset Road', address: 'Jl. Sunset Road, Kuta, Bali', hours: '08:00 - 22:00', premium: true }
+    ],
+    'Tomoro Coffee': [
+        { id: 11, city: 'Jakarta Selatan', name: 'Tomoro Coffee Tebet', address: 'Jl. Tebet Raya No. 20, Jakarta Selatan', hours: '07:00 - 22:00' },
+        { id: 12, city: 'Bekasi', name: 'Tomoro Coffee Bekasi Barat', address: 'Jl. KH Noer Ali, Bekasi', hours: '07:00 - 22:00' },
+        { id: 13, city: 'Bandung', name: 'Tomoro Coffee Buah Batu', address: 'Jl. Buah Batu No. 101, Bandung', hours: '07:00 - 22:00' },
+        { id: 14, city: 'Surabaya', name: 'Tomoro Coffee Darmo', address: 'Jl. Raya Darmo, Surabaya', hours: '07:00 - 22:00' },
+        { id: 15, city: 'Makassar', name: 'Tomoro Coffee Panakkukang', address: 'Jl. Boulevard, Makassar', hours: '08:00 - 22:00', premium: true }
+    ],
+    'Fore Coffee': [
+        { id: 21, city: 'Jakarta Selatan', name: 'Fore Coffee Senopati', address: 'Jl. Senopati No. 50, Jakarta Selatan', hours: '07:00 - 22:00' },
+        { id: 22, city: 'Jakarta Pusat', name: 'Fore Coffee Grand Indonesia', address: 'Grand Indonesia Mall, Jakarta Pusat', hours: '10:00 - 22:00', premium: true },
+        { id: 23, city: 'Bandung', name: 'Fore Coffee Riau Bandung', address: 'Jl. RE Martadinata, Bandung', hours: '07:00 - 22:00' },
+        { id: 24, city: 'Surabaya', name: 'Fore Coffee Galaxy', address: 'Jl. Raya Galaxy, Surabaya', hours: '07:00 - 22:00' },
+        { id: 25, city: 'Medan', name: 'Fore Coffee Medan Merdeka', address: 'Jl. Merdeka, Medan', hours: '08:00 - 22:00', premium: true }
+    ]
+};
 
 // Level akun berdasarkan total belanja (spend) — dipakai untuk cashback poin
 const SPEND_LEVELS = [
