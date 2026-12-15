@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ngopi Dulu Yuk! - Kopi Murah, Gak Pake Antri</title>
+    <meta name="description" content="Ngopi Dulu Yuk! — jasa order kopi Kopi Kenangan, Tomoro & Fore lebih hemat hingga 50%. Pickup atau delivery." />
+    <link rel="icon" type="image/svg+xml" href="../logo.svg" />
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,700;9..144,900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="tailwind.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="bg-kopi-50 text-kopi-900 font-sans pb-28 md:pb-10 transition-colors duration-300">
+
+    <!-- Toast -->
+    <div id="toast" class="toast"><i class="fa-solid fa-mug-hot"></i><span id="toastMessage">Item masuk keranjang</span></div>
+
+    <!-- ========== HEADER ========== -->
+    <header class="sticky top-0 z-40 header-bar text-white">
+        <div class="max-w-5xl mx-auto px-3 md:px-5 py-2.5 flex items-center justify-between">
+            <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="flex items-center gap-2.5 min-w-0">
+                <img src="../logo.svg" alt="Logo Ngopi Dulu Yuk" class="h-9 md:h-11 w-auto shrink-0" />
+                <div class="min-w-0">
+                    <h1 class="font-display font-black text-base md:text-xl leading-none truncate">Ngopi Dulu <span class="text-crema-400">Yuk!</span></h1>
+                    <p class="text-[10px] md:text-xs text-kopi-200 font-medium leading-tight">Kopi murah, gak pake antri</p>
+                </div>
+            </a>
+            <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
+                <button onclick="openAccountModal()" class="icon-btn" title="Akun & Check-in"><i class="fa-solid fa-user"></i></button>
+                <button onclick="toggleTheme()" class="icon-btn" title="Ganti Mode"><i id="themeIcon" class="fa-solid fa-moon"></i></button>
+                <button onclick="openModal('cartModal')" class="icon-btn relative" title="Keranjang">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span id="cartCount" class="badge hidden">0</span>
+                </button>
+                <button onclick="toggleSidebar()" class="icon-btn" title="Menu"><i class="fa-solid fa-bars-staggered"></i></button>
+            </div>
+        </div>
+        <!-- Outlet bar -->
+        <button onclick="openModal('outletModal')" class="outlet-bar w-full">
+            <div class="max-w-5xl mx-auto px-3 md:px-5 py-1.5 flex items-center gap-2 text-left">
+                <span class="w-6 h-6 rounded-full bg-crema-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-location-dot text-[11px]"></i></span>
+                <div class="flex items-center gap-1.5 min-w-0 flex-1 text-[11px] md:text-xs">
+                    <span id="currentOutletName" class="font-extrabold truncate max-w-[45%] shrink-0">Pilih Outlet</span>
+                    <span id="headerPremiumBadge" class="hidden premium-badge">Outlet Mahal</span>
+                    <span id="headerOutletDetails" class="hidden items-center gap-1 min-w-0 text-kopi-200">
+                        <span>·</span><span id="currentOutletAddress" class="truncate"></span>
+                        <span class="shrink-0 whitespace-nowrap">(<i class="fa-regular fa-clock text-[9px]"></i> <span id="currentOutletHours">-</span>)</span>
+                    </span>
+                </div>
+                <i class="fa-solid fa-chevron-down text-[10px] text-kopi-200"></i>
+            </div>
+        </button>
+    </header>
+
+    <!-- ========== SIDEBAR ========== -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <aside id="sidebar" class="sidebar">
+        <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-2">
+                <img src="../logo.svg" class="h-9" alt="" />
+                <div>
+                    <p class="font-display font-black text-lg leading-none">Ngopi Dulu Yuk!</p>
+                    <p class="text-[11px] text-kopi-300">Menu Utama ☕</p>
+                </div>
+            </div>
+            <button onclick="toggleSidebar()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <nav class="space-y-1.5" id="sidebarNav"></nav>
+        <div class="mt-6 p-4 rounded-2xl bg-crema-500/15 border border-crema-400/30 text-xs">
+            <p class="font-bold text-crema-300 mb-1"><i class="fa-brands fa-whatsapp"></i> Butuh bantuan?</p>
+            <p class="text-kopi-200 mb-2">Chat mimin, fast response kok!</p>
+            <a id="sidebarWaLink" target="_blank" class="inline-block px-3 py-1.5 rounded-full bg-crema-500 text-white font-bold">Chat Admin</a>
+        </div>
+    </aside>
+
+    <!-- ========== HERO ========== -->
+    <section class="max-w-5xl mx-auto px-3 md:px-5 pt-4 md:pt-6">
+        <div class="hero">
+            <div class="hero-beans"></div>
+            <div class="relative z-10 flex-1">
+                <span class="hero-chip"><i class="fa-solid fa-bolt"></i> PROSES SAT-SET, GAK PAKE LAMA</span>
+                <h2 class="font-display font-black text-3xl md:text-5xl leading-[1.05] mt-3">Ngopi Dulu Yuk!<br><span class="text-crema-400">Hemat sampai 50%.</span></h2>
+                <p class="text-kopi-200 text-sm md:text-base mt-3 max-w-md">Pesan kopi kesukaanmu lebih hemat. Gak perlu antri, gak nunggu lama — tinggal pilih, kirim order, kopi siap diambil atau diantar!</p>
+                <div class="flex flex-wrap gap-2 mt-5">
+                    <button onclick="openModal('aboutModal')" class="hero-btn primary"><i class="fa-solid fa-circle-info"></i> Apa itu Ngopi Dulu Yuk?</button>
+                    <button onclick="openModal('panduanModal')" class="hero-btn"><i class="fa-solid fa-list-check"></i> Cara Order</button>
+                    <button onclick="openModal('paymentModal')" class="hero-btn"><i class="fa-solid fa-qrcode"></i> Pembayaran</button>
+                </div>
+            </div>
+            <div class="relative z-10 hidden sm:flex items-center justify-center shrink-0">
+                <div class="hero-cup"><img src="../logo.svg" alt="" class="w-36 md:w-48 drop-shadow-2xl" /></div>
+            </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+            <div class="stat-pill"><i class="fa-solid fa-tags"></i><span>Harga Spesial</span></div>
+            <div class="stat-pill"><i class="fa-solid fa-person-running"></i><span>Tanpa Antri</span></div>
+            <div class="stat-pill"><i class="fa-solid fa-motorcycle"></i><span>Bisa Delivery</span></div>
+        </div>
+    </section>
+
+    <!-- ========== MAIN ========== -->
+    <main class="max-w-5xl mx-auto px-3 md:px-5 mt-6 space-y-5">
+
+        <!-- Brand -->
+        <section>
+            <div class="flex items-end justify-between mb-3">
+                <h3 class="section-title">Pilih Brand Favoritmu <span>✨</span></h3>
+                <span class="text-[11px] text-kopi-500 font-semibold">3 brand tersedia</span>
+            </div>
+            <div id="brandContainer" class="grid grid-cols-3 gap-2.5 md:gap-4"></div>
+        </section>
+
+        <!-- WiFi -->
+        <section class="card p-4">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-2xl bg-kopi-900 text-crema-400 flex items-center justify-center"><i class="fa-solid fa-wifi"></i></span>
+                    <div>
+                        <h4 class="font-extrabold text-sm">WiFi Hari Ini</h4>
+                        <p id="todayWifiDateStr" class="text-[11px] text-kopi-500"></p>
+                    </div>
+                </div>
+                <span id="activeWifiBrandBadge" class="text-[10px] font-black px-2.5 py-1 rounded-full bg-crema-500/15 text-crema-600 dark:text-crema-300"></span>
+            </div>
+            <div id="wifiTabs" class="grid grid-cols-3 gap-1.5 mt-3"></div>
+            <div class="mt-3 flex items-center justify-between gap-2 p-3 rounded-2xl wifi-box">
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold tracking-wider text-kopi-500">PASSWORD <span id="wifiTargetBrandLabel"></span></p>
+                    <p id="currentWifiDisplayVal" class="font-mono font-black text-lg truncate"></p>
+                </div>
+                <button onclick="copyCurrentWifi()" class="btn-dark text-xs px-3 py-2"><i class="fa-regular fa-copy"></i> Salin</button>
+            </div>
+        </section>
+
+        <!-- Search & Category -->
+        <section class="sticky top-[92px] md:top-[100px] z-30 -mx-3 md:mx-0 px-3 md:px-0 py-2 search-sticky">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-kopi-500"></i>
+                <input type="text" id="searchInput" oninput="renderMenu()" placeholder="Cari kopi, snack atau makanan kesukaanmu..." class="search-input" />
+            </div>
+            <div id="categoryContainer" class="flex gap-2 overflow-x-auto no-scrollbar mt-2.5 pb-1"></div>
+        </section>
+
+        <!-- Menu -->
+        <section>
+            <div id="menuGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+        </section>
+    </main>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="max-w-5xl mx-auto px-3 md:px-5 mt-10">
+        <div class="footer-box">
+            <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] md:text-xs font-black tracking-wider">
+                <span><i class="fa-solid fa-shield-heart text-crema-400"></i> AMAN & TERPERCAYA</span>
+                <span class="opacity-40">|</span>
+                <span><i class="fa-solid fa-bolt text-crema-400"></i> PROSES SAT-SET</span>
+                <span class="opacity-40">|</span>
+                <span><i class="fa-solid fa-store text-crema-400"></i> TERSEDIA DI OUTLET & APLIKASI</span>
+            </div>
+            <p class="text-center text-[11px] text-kopi-300 mt-3">© <span id="yearNow"></span> Ngopi Dulu Yuk! — Jasa order kopi independen. Merek yang tercantum milik pemiliknya masing-masing.</p>
+        </div>
+    </footer>
+
+    <!-- ========== FLOATING BOTTOM NAV (mobile) ========== -->
+    <nav class="bottom-nav md:hidden">
+        <button onclick="window.scrollTo({top:0, behavior:'smooth'})"><i class="fa-solid fa-house"></i><span>Beranda</span></button>
+        <button onclick="openCategoryModal()"><i class="fa-solid fa-table-cells-large"></i><span>Kategori</span></button>
+        <div class="relative -mt-7 flex flex-col items-center">
+            <button onclick="openModal('outletModal')" class="nav-center"><i class="fa-solid fa-location-dot"></i></button>
+            <span class="text-[10px] font-bold mt-0.5">Lokasi</span>
+        </div>
+        <button onclick="openModal('cartModal')" class="relative"><i class="fa-solid fa-bag-shopping"></i><span>Keranjang</span><span id="mobileCartBadge" class="badge hidden">0</span></button>
+        <button onclick="openModal('trackingModal')"><i class="fa-solid fa-receipt"></i><span>Order</span></button>
+    </nav>
+
+    <!-- Floating cart (desktop) -->
+    <div id="floatingCart" class="floating-cart hidden" onclick="openModal('cartModal')">
+        <span class="w-9 h-9 rounded-full bg-crema-500 flex items-center justify-center"><i class="fa-solid fa-bag-shopping"></i></span>
+        <div><p id="floatingCartCount" class="text-[11px] text-kopi-200">0 Menu</p><p id="floatingCartTotal" class="font-black">Rp0</p></div>
+    </div>
+    <button id="floatingTopBtn" class="floating-top" onclick="window.scrollTo({top:0, behavior:'smooth'})"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <!-- ================================================================= -->
+    <!--                              MODALS                               -->
+    <!-- ================================================================= -->
+
+    <!-- Kategori -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-table-cells-large text-crema-500"></i> Kategori Menu <span id="categoryBrandLabel" class="text-kopi-500 text-xs"></span></h3>
+                <button class="modal-x" onclick="closeModal('categoryModal')">×</button>
+            </div>
+            <div id="categoryModalList" class="grid grid-cols-2 gap-2"></div>
+            <button onclick="closeModal('categoryModal')" class="btn-ghost w-full mt-4">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Item detail -->
+    <div id="itemDetailModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <div>
+                    <h3 id="modalItemTitle"></h3>
+                    <p id="modalItemPrice" class="text-crema-600 dark:text-crema-300 font-black text-sm"></p>
+                </div>
+                <button class="modal-x" onclick="closeModal('itemDetailModal')">×</button>
+            </div>
+            <div id="snackStockWarning" class="hidden notice-box mb-3">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <p><b>PENTING:</b> Stok menu ini menyesuaikan ketersediaan di outlet & harap konfirmasi terlebih dahulu ke admin.</p>
+            </div>
+            <div id="sizeSection" class="opt-group">
+                <label>SIZE</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" class="opt" data-group="size" data-value="Regular" data-extra="0">Regular</button>
+                    <button type="button" class="opt" data-group="size" data-value="Large" data-extra="7000">Large (+7.000)</button>
+                </div>
+            </div>
+            <div id="tempSection" class="opt-group">
+                <label>TEMPERATURE</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" class="opt" data-group="temp" data-value="Ice">🧊 Ice</button>
+                    <button type="button" class="opt" data-group="temp" data-value="Hot">🔥 Hot</button>
+                </div>
+            </div>
+            <div id="iceSection" class="opt-group">
+                <label>ICE LEVEL</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" class="opt" data-group="ice" data-value="Normal Ice">Normal</button>
+                    <button type="button" class="opt" data-group="ice" data-value="Less Ice">Less Ice</button>
+                    <button type="button" class="opt" data-group="ice" data-value="No Ice">No Ice</button>
+                </div>
+            </div>
+            <div id="sugarSection" class="opt-group">
+                <label>SUGAR LEVEL</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" class="opt" data-group="sugar" data-value="Normal Sugar">Normal</button>
+                    <button type="button" class="opt" data-group="sugar" data-value="Less Sugar">Less Sugar</button>
+                    <button type="button" class="opt" data-group="sugar" data-value="No Sugar">No Sugar</button>
+                </div>
+            </div>
+            <label class="field-label">Catatan Tambahan:</label>
+            <input type="text" id="modalItemNote" placeholder="Catatan tambahan..." class="field" />
+            <div class="grid grid-cols-2 gap-2 mt-4">
+                <button type="button" onclick="closeModal('itemDetailModal')" class="btn-ghost">Batal</button>
+                <button type="button" onclick="confirmAddToCart()" class="btn-primary">Tambah</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bundling -->
+    <div id="bundlingModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <div>
+                    <h3 id="bundlingTitle"></h3>
+                    <p id="bundlingSub" class="text-[11px] text-kopi-500"></p>
+                    <p id="bundlingPrice" class="text-crema-600 dark:text-crema-300 font-black text-sm"></p>
+                </div>
+                <button class="modal-x" onclick="closeModal('bundlingModal')">×</button>
+            </div>
+            <p class="text-[11px] font-bold text-kopi-500 mb-2">✨ Menu sudah dipilih otomatis! Atur tiap minuman di bawah:</p>
+            <div id="bundlingSlotsContainer" class="space-y-2"></div>
+            <label class="field-label">Catatan tambahan untuk bundling ini:</label>
+            <input type="text" id="bundlingNoteInput" placeholder="contoh: less ice, tanpa gula..." class="field" />
+            <div id="bundlingSharePromoBox" class="hidden share-promo mt-3">
+                <div>
+                    <span class="mini-chip">PROMO SHARE LINK</span>
+                    <p class="font-extrabold text-xs mt-1">Bagikan Paket Bundling & Diskon Rp2.000!</p>
+                    <p class="text-[10px] opacity-80">Berlaku 1x klaim per akun (lampirkan bukti foto share).</p>
+                </div>
+                <button type="button" onclick="openShareModal(activeBundlingItem)" class="btn-dark text-[11px] px-3 py-2 shrink-0"><i class="fa-solid fa-share-nodes"></i> Share</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-4">
+                <button type="button" onclick="closeModal('bundlingModal')" class="btn-ghost">Batal</button>
+                <button type="button" onclick="confirmAddBundlingToCart()" class="btn-primary">Tambah ke Keranjang</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ganti brand -->
+    <div id="changeBrandModal" class="modal">
+        <div class="modal-box text-center max-w-sm">
+            <div class="alert-icon bg-crema-500/15 text-crema-500"><i class="fa-solid fa-arrows-rotate"></i></div>
+            <h3 class="font-display font-black text-xl">Ganti Brand?</h3>
+            <p class="text-sm text-kopi-600 dark:text-kopi-200 mt-1">Keranjangmu berisi item dari brand yang berbeda. Melanjutkan akan mereset keranjang.</p>
+            <div class="grid grid-cols-2 gap-2 mt-5">
+                <button onclick="cancelChangeBrand()" class="btn-ghost">Batal</button>
+                <button onclick="confirmChangeBrand()" class="btn-primary">Ya, Ganti Brand</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Outlet notice -->
+    <div id="outletNoticeModal" class="modal">
+        <div class="modal-box text-center max-w-sm">
+            <div class="alert-icon bg-crema-500/15 text-crema-500"><i class="fa-solid fa-map-location-dot"></i></div>
+            <span class="mini-chip">LOKASI BELUM DIPILIH</span>
+            <h3 class="font-display font-black text-xl mt-2">Pilih Outlet Terlebih Dahulu!</h3>
+            <p class="text-sm text-kopi-600 dark:text-kopi-200 mt-1">Sebelum memilih menu atau memesan, tentukan lokasi outlet terdekatmu dulu agar ketersediaan stok dan harga menu sesuai outlet pilihanmu.</p>
+            <button type="button" onclick="closeModal('outletNoticeModal'); openModal('outletModal')" class="btn-primary w-full mt-5"><i class="fa-solid fa-location-crosshairs"></i> Pilih Lokasi Outlet Sekarang</button>
+            <button type="button" onclick="closeModal('outletNoticeModal')" class="btn-ghost w-full mt-2">Nanti Saja</button>
+        </div>
+    </div>
+
+    <!-- Outlet picker -->
+    <div id="outletModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <div>
+                    <h3><i class="fa-solid fa-store text-crema-500"></i> Pilih Outlet</h3>
+                    <p class="text-[11px] text-kopi-500">Pilih outlet terdekat untuk melihat ketersediaan & harga menu</p>
+                </div>
+                <button class="modal-x" onclick="closeModal('outletModal')">×</button>
+            </div>
+            <div id="lastOutletBanner" class="hidden last-outlet mb-4">
+                <p class="text-[10px] font-black tracking-wider text-crema-300">OUTLET TERAKHIR</p>
+                <h4 id="lastOutletName" class="font-extrabold text-sm"></h4>
+                <p id="lastOutletAddr" class="text-[11px] text-kopi-200 truncate"></p>
+                <div class="flex gap-2 mt-2">
+                    <button onclick="confirmLastOutlet()" class="px-3 py-1.5 rounded-full bg-crema-500 text-white text-[11px] font-bold">Lanjut pesan di sini</button>
+                    <button onclick="document.getElementById('lastOutletBanner').classList.add('hidden')" class="px-3 py-1.5 rounded-full bg-white/10 text-[11px] font-bold">Nanti</button>
+                </div>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <p class="text-xs font-black text-kopi-700 dark:text-kopi-200 mb-2"><span class="step-num">1</span> Pilih Brand</p>
+                    <div id="outletBrandOptions" class="grid grid-cols-3 gap-2"></div>
+                </div>
+                <div>
+                    <label for="outletCitySelect" class="text-xs font-black text-kopi-700 dark:text-kopi-200"><span class="step-num">2</span> Pilih Kota</label>
+                    <select id="outletCitySelect" onchange="onOutletCityChange()" class="field"></select>
+                </div>
+                <div>
+                    <p class="text-xs font-black text-kopi-700 dark:text-kopi-200"><span class="step-num">3</span> Pilih Outlet <span id="outletCountLabel" class="font-bold text-kopi-500"></span></p>
+                    <div class="relative mt-1.5 mb-2">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-kopi-500 text-xs"></i>
+                        <input type="text" id="outletSearchInput" oninput="outletDraft.page=1; renderOutletList()" placeholder="Cari nama outlet atau alamat..." class="field !pl-9 !mt-0" />
+                    </div>
+                    <div id="outletList" class="space-y-2"></div>
+                    <div class="flex items-center justify-between mt-3">
+                        <button onclick="changeOutletPage(-1)" id="prevPageBtn" class="page-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                        <span id="outletPageInfo" class="text-xs font-bold text-kopi-500">Halaman 1 / 1</span>
+                        <button onclick="changeOutletPage(1)" id="nextPageBtn" class="page-btn"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Outlet success -->
+    <div id="outletSuccessModal" class="modal">
+        <div class="modal-box text-center max-w-sm">
+            <div class="alert-icon bg-emerald-500/15 text-emerald-500"><i class="fa-solid fa-circle-check"></i></div>
+            <span class="mini-chip">OUTLET DIPILIH</span>
+            <h3 class="font-display font-black text-xl mt-2">Outlet Berhasil Dipilih!</h3>
+            <div class="mt-3 p-3 rounded-2xl bg-kopi-100 dark:bg-kopi-800 text-left">
+                <p id="successOutletTitle" class="font-extrabold text-sm"></p>
+                <p id="successOutletAddr" class="text-[11px] text-kopi-500 dark:text-kopi-200"></p>
+                <p id="zoneWarningText" class="whitespace-pre-line text-[11px] font-bold text-crema-600 dark:text-crema-300 mt-1"></p>
+            </div>
+            <p class="text-[11px] text-kopi-500 mt-3"><i class="fa-solid fa-spinner fa-spin"></i> Mengarahkan ke halaman beranda...</p>
+        </div>
+    </div>
+
+    <!-- Cara order -->
+    <div id="panduanModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-list-check text-crema-500"></i> Cara Order</h3>
+                <button class="modal-x" onclick="closeModal('panduanModal')">×</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="step"><span>1</span><i class="fa-brands fa-whatsapp"></i><p>CHAT ADMIN</p></div>
+                <div class="step"><span>2</span><i class="fa-solid fa-mug-hot"></i><p>PILIH MENU</p></div>
+                <div class="step"><span>3</span><i class="fa-solid fa-qrcode"></i><p>BAYAR</p></div>
+                <div class="step"><span>4</span><i class="fa-solid fa-store"></i><p>AMBIL DI OUTLET</p></div>
+            </div>
+            <p class="text-center text-xs font-black mt-4 text-kopi-500">PESAN SEKARANG KE MIMIN YA!</p>
+            <div class="space-y-2 mt-2">
+                <a id="waLink1" target="_blank" class="wa-link"><i class="fa-brands fa-whatsapp"></i> <span id="waLink1Text"></span></a>
+                <a id="waLink2" target="_blank" class="wa-link"><i class="fa-brands fa-whatsapp"></i> <span id="waLink2Text"></span></a>
+            </div>
+            <button onclick="closeModal('panduanModal')" class="btn-primary w-full mt-4">Siap, mengerti!</button>
+        </div>
+    </div>
+
+    <!-- Pembayaran -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-box max-w-sm text-center">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-wallet text-crema-500"></i> METODE PEMBAYARAN</h3>
+                <button class="modal-x" onclick="closeModal('paymentModal')">×</button>
+            </div>
+            <div class="qris-card">
+                <p class="font-black text-xs tracking-wider"><i class="fa-solid fa-qrcode"></i> SCAN QRIS ALL PAYMENT</p>
+                <div class="bg-white rounded-2xl p-3 mt-3"><a id="qrisLink" target="_blank" title="Buka gambar QRIS ukuran penuh"><img id="qrisImg" alt="QRIS Jasdor Pia" class="w-full max-w-[300px] mx-auto rounded-xl" /></a>
+                <a id="qrisDownload" download="QRIS-Ngopi-Dulu-Yuk.jpg" class="inline-flex items-center gap-1.5 mt-2 text-[11px] font-bold text-kopi-700"><i class="fa-solid fa-download"></i> Simpan QRIS</a></div>
+                <p id="qrisMerchant" class="font-black mt-3"></p>
+                <p id="qrisNmid" class="text-[11px] opacity-80"></p>
+            </div>
+            <button onclick="closeModal('paymentModal')" class="btn-ghost w-full mt-4">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Keranjang -->
+    <div id="cartModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-bag-shopping text-crema-500"></i> Keranjangmu <span id="cartBrandLabel" class="text-kopi-500 text-xs"></span></h3>
+                <button class="modal-x" onclick="closeModal('cartModal')">×</button>
+            </div>
+            <div id="cartItems"></div>
+
+            <div class="summary-box">
+                <div class="sum-row"><span>Subtotal Menu:</span><span id="subtotalPrice">Rp0</span></div>
+                <div class="sum-row"><span>Fee Jasdor:</span><span id="jasdorFee">Rp0</span></div>
+                <div id="loyaltyDiscountRow" class="sum-row hidden text-emerald-600 dark:text-emerald-400"><span>Diskon Loyalty (<span id="loyaltyLevelLabel"></span>):</span><span id="loyaltyDiscountVal">-Rp0</span></div>
+                <div id="shareDiscountRow" class="sum-row hidden text-emerald-600 dark:text-emerald-400"><span>Diskon Share Paket Hemat (1 pcs):</span><span>-Rp2.000</span></div>
+                <div id="pointDiscountRow" class="sum-row hidden text-emerald-600 dark:text-emerald-400"><span>Diskon Poin (<span id="usedPointsLabel">0</span> Poin):</span><span id="pointDiscountVal">-Rp0</span></div>
+                <div id="deliveryFeeRow" class="sum-row hidden"><span id="deliveryFeeLabel">Biaya Delivery:</span><span id="deliveryFeeVal">Rp0</span></div>
+                <div class="sum-row total"><span>Total Pembayaran:</span><span id="grandTotal">Rp0</span></div>
+                <div id="cashbackRow" class="sum-row hidden text-crema-600 dark:text-crema-300 text-[11px]"><span><i class="fa-solid fa-coins"></i> Estimasi Cashback Poin (<span id="cashbackRateLabel">0%</span>):</span><span id="cashbackVal">+0 Poin</span></div>
+            </div>
+
+            <div id="redeemPointSection" class="hidden inline-panel">
+                <div>
+                    <p class="text-xs font-extrabold">Poin Aktif: <span id="cartAvailablePoints">0</span> Poin</p>
+                    <p class="text-[10px] text-kopi-500">Berlaku 2 bulan sejak tanggal perolehan.</p>
+                </div>
+                <button id="btnTogglePoints" onclick="toggleUsePoints()" class="btn-dark text-[11px] px-3 py-2">Pakai Poin</button>
+            </div>
+
+            <div id="cartShareSection" class="hidden inline-panel">
+                <div>
+                    <p class="text-xs font-extrabold"><i class="fa-solid fa-share-nodes text-crema-500"></i> Diskon Share Paket Bundling (-Rp2.000)</p>
+                    <p id="cartShareStatusSubtext" class="text-[10px] text-kopi-500">Share link Paket Bundling & upload bukti share link kamu, Ngopers.</p>
+                </div>
+                <button type="button" id="btnCartShare" onclick="handleCartShareBtn()" class="btn-dark text-[11px] px-3 py-2 shrink-0">Share & Klaim</button>
+            </div>
+
+            <div class="mt-4">
+                <p class="text-xs font-black tracking-wider text-kopi-500 mb-1"><i class="fa-solid fa-clipboard-list"></i> FORMAT ORDER</p>
+                <label class="field-label">NAMAMU:</label>
+                <input type="text" id="custName" placeholder="Masukkan namamu..." class="field">
+                <label class="field-label">NOMOR HP:</label>
+                <input type="tel" id="custPhone" oninput="onCustPhoneInput()" placeholder="Contoh: 08123456789" class="field">
+                <div id="cartSpendBox" class="hidden mt-2 p-2.5 rounded-xl bg-kopi-100 dark:bg-kopi-800">
+                    <div class="flex justify-between text-[10px] font-bold"><span id="cartSpendLevelLabel"></span><span id="cartSpendTotalLabel"></span></div>
+                    <div class="progress mt-1"><div id="cartSpendBar" style="width:0%"></div></div>
+                    <p id="cartSpendNextLabel" class="text-[10px] text-kopi-500 mt-1"></p>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                        <label class="field-label">WAKTU PICKUP:</label>
+                        <div class="flex gap-1.5">
+                            <select id="pickupHour" class="field"></select>
+                            <select id="pickupMinute" class="field">
+                                <option value="00">00</option><option value="15">15</option><option value="30" selected>30</option><option value="45">45</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="field-label">ZONA WAKTU:</label>
+                        <select id="optTimeZone" class="field"><option>WIB</option><option>WITA</option><option>WIT</option></select>
+                    </div>
+                </div>
+                <label class="field-label">METODE PESANAN:</label>
+                <select id="orderMethod" onchange="onOrderMethodChange()" class="field">
+                    <option value="Pickup">Pickup (Ambil sendiri di outlet)</option>
+                    <option value="Ojol">Delivery (Grab / Gojek)</option>
+                    <option value="Tim">Delivery (Tim Ngopi Dulu Yuk!)</option>
+                </select>
+                <div id="deliveryAddressSection" class="hidden">
+                    <label class="field-label">ALAMAT LENGKAP PENGIRIMAN:</label>
+                    <textarea id="deliveryAddress" rows="2" placeholder="Masukkan nama jalan, nomor rumah, patokan..." class="field"></textarea>
+                    <p id="deliveryInfoText" class="text-[10px] text-kopi-500 mt-1">Biaya Delivery + Bag Fee ditambahkan otomatis.</p>
+                </div>
+            </div>
+            <button onclick="submitOrderViaWA()" class="btn-wa w-full mt-4"><i class="fa-brands fa-whatsapp text-lg"></i> Kirim Format Order ke Admin</button>
+        </div>
+    </div>
+
+    <!-- Final warning -->
+    <div id="finalWarningModal" class="modal">
+        <div class="modal-box text-center max-w-sm">
+            <div class="alert-icon bg-red-500/15 text-red-500"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <span class="mini-chip !bg-red-500/15 !text-red-600">PERINGATAN PENTING</span>
+            <h3 class="font-display font-black text-xl mt-2">Konfirmasi akhir pesanan</h3>
+            <p class="text-sm text-kopi-600 dark:text-kopi-200 mt-1">Diberitahukan kepada seluruh customer bahwa proses pengisian order yang telah dilakukan bersifat final & tidak ada dispensasi atas kelalaian, kesalahan input maupun ketidaksesuaian proses sebelum dikirim ke Admin.</p>
+            <button type="button" onclick="executeSendWA()" class="btn-wa w-full mt-5"><i class="fa-brands fa-whatsapp"></i> Ya, saya mengerti min & Kirim</button>
+            <button type="button" onclick="closeModal('finalWarningModal')" class="btn-ghost w-full mt-2">Periksa kembali</button>
+        </div>
+    </div>
+
+    <!-- Tentang -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-box">
+            <div class="about-head">
+                <button class="modal-x absolute right-3 top-3 !bg-white/10 !text-white" onclick="closeModal('aboutModal')">×</button>
+                <img src="../logo.svg" class="w-16 mx-auto" alt="" />
+                <h3 class="font-display font-black text-2xl mt-2">Ngopi Dulu Yuk!</h3>
+                <p class="text-xs text-kopi-200">Jasa Order Kopi & Delivery</p>
+            </div>
+            <p class="text-sm mt-4"><b>Ngopi Dulu Yuk!</b> adalah jasa pemesanan kopi yang memudahkan kamu mendapatkan kopi favorit dari berbagai brand ternama dengan <b class="text-crema-600 dark:text-crema-300">harga spesial</b>!</p>
+            <p class="text-xs font-black text-kopi-500 mt-4 mb-2">TERSEDIA BRAND PILIHAN:</p>
+            <div id="aboutBrandList" class="space-y-2"></div>
+            <div class="notice-box mt-4"><i class="fa-solid fa-bolt"></i><p>Proses cepat, tinggal pilih menu, pesan via WhatsApp, dan minuman siap dinikmati!</p></div>
+            <button onclick="closeModal('aboutModal')" class="btn-primary w-full mt-4">Mengerti, Saya Mau Order!</button>
+        </div>
+    </div>
+
+    <!-- Validasi -->
+    <div id="validationModal" class="modal">
+        <div class="modal-box text-center max-w-sm">
+            <div class="alert-icon bg-crema-500/15 text-crema-500"><i class="fa-solid fa-circle-exclamation"></i></div>
+            <span class="mini-chip">PERINGATAN</span>
+            <h3 id="validationTitle" class="font-display font-black text-xl mt-2">Informasi Belum Lengkap</h3>
+            <p id="validationMessage" class="text-sm text-kopi-600 dark:text-kopi-200 mt-1"></p>
+            <button onclick="closeModal('validationModal')" class="btn-primary w-full mt-5">Oke, Mengerti</button>
+        </div>
+    </div>
+
+    <!-- Stok habis -->
+    <div id="outOfStockModal" class="modal">
+        <div class="modal-box text-center max-w-sm">
+            <div class="alert-icon bg-red-500/15 text-red-500"><i class="fa-solid fa-box-open"></i></div>
+            <span class="mini-chip !bg-red-500/15 !text-red-600">STOK KOSONG</span>
+            <h3 class="font-display font-black text-xl mt-2">Menu Ini Sedang Habis!</h3>
+            <p id="outOfStockMessage" class="text-sm text-kopi-600 dark:text-kopi-200 mt-1"></p>
+            <button onclick="closeModal('outOfStockModal')" class="btn-primary w-full mt-5">Baik, Mengerti</button>
+        </div>
+    </div>
+
+    <!-- Pengumuman harian -->
+    <div id="announcementModal" class="modal">
+        <div class="modal-box max-w-sm !pt-12 relative overflow-visible">
+            <div class="announce-icon"><i class="fa-solid fa-bullhorn"></i></div>
+            <div class="text-center">
+                <span id="announcementStatusBadge" class="mini-chip !bg-emerald-500/15 !text-emerald-600">INFO OPERASIONAL</span>
+                <h3 id="announcementTitle" class="font-display font-black text-xl mt-2"></h3>
+                <p id="announcementMessage" class="text-sm text-kopi-600 dark:text-kopi-200 mt-1"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-4">
+                <div class="info-tile"><i class="fa-regular fa-clock"></i><p class="lbl">Jam & Hari Operasional</p><p id="announcementSchedule" class="val"></p></div>
+                <div class="info-tile"><i class="fa-solid fa-hourglass-half"></i><p class="lbl">Perkiraan Buka Kembali</p><p id="announcementEstimation" class="val"></p></div>
+            </div>
+            <div class="mt-3 p-3 rounded-2xl bg-kopi-100 dark:bg-kopi-800">
+                <div id="annNotLoggedIn">
+                    <p class="text-xs font-bold text-center">Login/daftar untuk dapatkan poin harian + diskon belanja!</p>
+                    <button onclick="closeModal('announcementModal'); openAccountModal()" class="btn-dark w-full mt-2 text-xs py-2.5"><i class="fa-solid fa-right-to-bracket"></i> Login / Daftar Akun</button>
+                </div>
+                <div id="annLoggedIn" class="hidden">
+                    <div class="flex justify-between items-center">
+                        <div><p class="text-[11px] text-kopi-500">Halo, <b id="annUserName"></b></p><p class="font-black text-lg"><span id="annUserPoints">0</span> Poin</p><p class="text-[10px] text-kopi-500">Masa berlaku: 2 bulan</p></div>
+                        <div class="text-right"><p class="text-[11px] text-kopi-500">Streak</p><p class="font-black text-lg"><span id="annUserStreak">0</span> Hari</p></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] font-bold mt-2"><span id="annSpendLevel"></span><span id="annSpendTotal"></span></div>
+                    <div class="progress mt-1"><div id="annSpendBar" style="width:0%"></div></div>
+                    <p id="annSpendNext" class="text-[10px] text-kopi-500 mt-1"></p>
+                    <button id="annCheckinBtn" onclick="doDailyCheckin()" class="btn-primary w-full mt-2 text-xs py-2.5">Check-in Hari Ini (+15 Poin)</button>
+                </div>
+            </div>
+            <div class="space-y-2 mt-3">
+                <button onclick="closeModal('announcementModal'); openModal('trackingModal')" class="btn-ghost w-full text-xs"><i class="fa-solid fa-truck-fast"></i> Lacak Pesanan Saya</button>
+                <a id="annChannelLink" target="_blank" class="btn-ghost w-full text-xs flex"><i class="fa-brands fa-whatsapp"></i> Join Saluran WhatsApp</a>
+                <a id="annChatLink" target="_blank" class="btn-wa w-full text-xs flex"><i class="fa-brands fa-whatsapp"></i> Chat Admin WhatsApp</a>
+            </div>
+            <button onclick="closeAnnouncement()" class="w-full mt-3 text-xs font-bold text-kopi-500 py-2">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Fee Jasdor -->
+    <div id="jasdorModal" class="modal">
+        <div class="modal-box max-w-sm">
+            <div class="modal-head">
+                <h3>💰 Informasi Fee Jasdor</h3>
+                <button class="modal-x" onclick="closeModal('jasdorModal')">×</button>
+            </div>
+            <div class="fee-row"><div><p class="font-extrabold text-sm">Menu Satuan</p><p class="text-[11px] text-kopi-500">Biaya per item untuk kopi/minuman reguler.</p></div><span>Rp500 / item</span></div>
+            <div class="fee-row"><div><p class="font-extrabold text-sm">Paket Hemat / Bundling</p><p class="text-[11px] text-kopi-500">Biaya per paket untuk menu bundle atau promo.</p></div><span>Rp750 / paket</span></div>
+            <div class="notice-box mt-3"><i class="fa-solid fa-lightbulb"></i><p><b>Tips Cuan:</b> Semakin sering kamu order, semakin banyak poin & diskon yang kamu dapatkan!</p></div>
+        </div>
+    </div>
+
+    <!-- FAQ -->
+    <div id="faqModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>❓ FAQ & Informasi Lengkap</h3>
+                <button class="modal-x" onclick="closeModal('faqModal')">×</button>
+            </div>
+            <div id="faqList" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- Best seller -->
+    <div id="bestSellerModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>⭐ Best Seller <span id="bestSellerBrand" class="text-kopi-500 text-xs"></span></h3>
+                <button class="modal-x" onclick="closeModal('bestSellerModal')">×</button>
+            </div>
+            <div id="bestSellerList" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- Loyalty -->
+    <div id="loyaltyModal" class="modal">
+        <div class="modal-box max-w-sm">
+            <div class="modal-head">
+                <h3>🏆 Ngopi Loyalty Card</h3>
+                <button class="modal-x" onclick="closeModal('loyaltyModal')">×</button>
+            </div>
+            <p class="text-xs text-kopi-600 dark:text-kopi-200">Masukkan nomor WhatsApp untuk cek level loyalitas kamu berdasarkan total pesanan.</p>
+            <div class="flex gap-2 mt-3">
+                <input type="tel" id="loyaltyPhone" placeholder="08xxxxxxxxxx" class="field !mt-0">
+                <button onclick="checkLoyalty()" class="btn-primary px-5">Cek</button>
+            </div>
+            <div id="loyaltyResult" class="mt-3 text-center text-xs text-kopi-500">Masukkan nomor HP untuk melihat level kamu.</div>
+            <button onclick="openModal('termsModal')" class="w-full text-[11px] font-bold text-crema-600 dark:text-crema-300 mt-3">Lihat Ketentuan Poin & Reward →</button>
+        </div>
+    </div>
+
+    <!-- Ketentuan poin -->
+    <div id="termsModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-scroll text-crema-500"></i> Ketentuan Poin & Reward</h3>
+                <button class="modal-x" onclick="closeModal('termsModal')">×</button>
+            </div>
+            <h4 class="terms-h"><i class="fa-solid fa-coins"></i> Ketentuan Poin</h4>
+            <ul class="terms-list">
+                <li><b>Check-in Harian:</b> Dapatkan <span>15 Poin</span> setiap hari.</li>
+                <li><b>Bonus Streak:</b> Check-in 7 hari berturut-turut mendapatkan tambahan <span>+50 Poin</span>.</li>
+                <li><b>Cashback Transaksi:</b> Dapatkan poin cashback otomatis berdasarkan Level Akun setiap kali bertransaksi.</li>
+                <li><b>Masa Berlaku:</b> Semua poin berlaku maksimal <span>2 bulan</span> sejak tanggal perolehan. Poin yang tidak digunakan akan hangus otomatis.</li>
+                <li><b>Nilai Poin:</b> 1 Poin = Rp1 potongan harga.</li>
+            </ul>
+            <h4 class="terms-h"><i class="fa-solid fa-ranking-star"></i> Ketentuan Level Akun (Spend)</h4>
+            <p class="text-[11px] text-kopi-500 mb-2">Level akun naik berdasarkan akumulasi total belanja yang sudah selesai (tidak termasuk pesanan batal):</p>
+            <div id="termsSpendTable" class="space-y-1.5"></div>
+            <h4 class="terms-h"><i class="fa-solid fa-id-card"></i> Ketentuan Total Transaksi (Loyalty Card)</h4>
+            <p class="text-[11px] text-kopi-500 mb-2">Dapatkan diskon otomatis untuk pesanan berikutnya berdasarkan jumlah pesanan suksesmu:</p>
+            <div id="termsLoyaltyTable" class="space-y-1.5"></div>
+            <p class="text-[10px] text-kopi-500 mt-3 italic">*Syarat dan ketentuan dapat berubah sewaktu-waktu tanpa pemberitahuan sebelumnya.</p>
+            <button onclick="closeModal('termsModal')" class="btn-primary w-full mt-4">Tutup Ketentuan</button>
+        </div>
+    </div>
+
+    <!-- Akun -->
+    <div id="accountModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-user-circle text-crema-500"></i> Akun & Check-in Poin</h3>
+                <button class="modal-x" onclick="closeModal('accountModal')">×</button>
+            </div>
+            <!-- Login / Register -->
+            <div id="authSection">
+                <p id="authSubtitle" class="text-xs text-kopi-600 dark:text-kopi-200">Masuk dengan Nomor WhatsApp / HP dan PIN akunmu untuk mulai check-in harian & gunakan diskon poin!</p>
+                <div id="authNameContainer" class="hidden">
+                    <label class="field-label">Nama Lengkap:</label>
+                    <input type="text" id="authName" placeholder="Masukkan nama lengkapmu..." class="field">
+                </div>
+                <label class="field-label">Nomor Handphone:</label>
+                <input type="tel" id="authPhone" placeholder="Contoh: 08123456789" class="field">
+                <label class="field-label">PIN Rahasia (4-6 digit):</label>
+                <input type="password" id="authPin" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN..." class="field">
+                <button id="authSubmitBtn" onclick="handleAuth()" class="btn-primary w-full mt-4">Login Akun</button>
+                <p id="authToggleText" class="text-center text-xs mt-3"></p>
+            </div>
+            <!-- Dashboard -->
+            <div id="dashboardSection" class="hidden space-y-3">
+                <div class="profile-card">
+                    <div class="flex items-start gap-3">
+                        <div class="avatar" onclick="document.getElementById('avatarInput').click()">
+                            <span id="dashAvatarInitial">N</span>
+                            <img id="dashAvatarImg" class="hidden" alt="" />
+                            <i class="fa-solid fa-camera"></i>
+                        </div>
+                        <input type="file" id="avatarInput" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[11px] text-kopi-200">Hai,</p>
+                            <h4 id="dashName" class="font-display font-black text-lg leading-tight truncate"></h4>
+                            <p id="dashPhone" class="text-[11px] text-kopi-200"></p>
+                        </div>
+                        <button onclick="customerLogout()" class="text-[10px] font-bold px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 shrink-0">Keluar <i class="fa-solid fa-right-from-bracket"></i></button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-3">
+                        <div class="bg-white/10 rounded-2xl p-2.5"><p class="text-[10px] text-kopi-200">Level</p><p id="dashLevel" class="font-extrabold text-xs"></p></div>
+                        <div class="bg-white/10 rounded-2xl p-2.5"><p class="text-[10px] text-kopi-200">Ngopi Points</p><p class="font-black text-base"><span id="dashPoints">0</span> <span class="text-[10px] font-bold text-crema-300">pts</span></p></div>
+                    </div>
+                </div>
+                <div class="card p-3">
+                    <h4 class="font-extrabold text-xs">✨ Info Level & Poin Kamu</h4>
+                    <div class="flex justify-between text-[10px] font-bold mt-2"><span id="dashSpendRange"></span><span id="dashSpendPct"></span></div>
+                    <div class="progress mt-1"><div id="dashSpendBar" style="width:0%"></div></div>
+                    <p id="dashSpendHint" class="text-[10px] text-kopi-500 mt-1"></p>
+                </div>
+                <div class="card p-3">
+                    <div class="flex justify-between items-center">
+                        <div><h4 class="font-extrabold text-xs">Daily Check-In</h4><p class="text-[10px] text-kopi-500">Kumpulkan poin tiap hari</p></div>
+                        <button onclick="openCheckinCalendar()" class="text-[11px] font-bold text-crema-600 dark:text-crema-300">Detail →</button>
+                    </div>
+                    <div id="checkinStrip" class="grid grid-cols-7 gap-1.5 mt-3"></div>
+                    <button id="btnDailyCheckin" onclick="doDailyCheckin()" class="btn-primary w-full mt-3 text-xs py-2.5">Check-in Hari Ini (+15 Poin)</button>
+                    <p class="text-[10px] text-center text-kopi-500 mt-1.5">Streak Check-in: <b id="dashStreak">0</b> Hari (Bonus +50 Poin di hari ke-7!)</p>
+                </div>
+                <div class="card p-2">
+                    <p class="text-[10px] font-black text-kopi-500 px-2 pt-1">PESAN</p>
+                    <button class="list-row" onclick="openOrderHistory()"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat Pesanan</span><i class="fa-solid fa-chevron-right"></i></button>
+                    <button class="list-row" onclick="openModal('paymentModal')"><i class="fa-solid fa-wallet"></i><span>Metode Pembayaran</span><i class="fa-solid fa-chevron-right"></i></button>
+                    <p class="text-[10px] font-black text-kopi-500 px-2 pt-2">BANTUAN</p>
+                    <button class="list-row" onclick="openModal('faqModal')"><i class="fa-solid fa-circle-question"></i><span>Bantuan & FAQ</span><i class="fa-solid fa-chevron-right"></i></button>
+                    <button class="list-row" onclick="openModal('jasdorModal')"><i class="fa-solid fa-money-bill-wave"></i><span>Informasi Fee Jasdor</span><i class="fa-solid fa-chevron-right"></i></button>
+                    <button class="list-row" onclick="openModal('termsModal')"><i class="fa-solid fa-scroll"></i><span>Ketentuan Poin & Reward</span><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                <div class="card p-3">
+                    <h4 class="font-extrabold text-xs mb-2"><i class="fa-solid fa-list text-crema-500"></i> Riwayat Aktivitas Poin</h4>
+                    <div id="dashPointHistory" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kalender check-in -->
+    <div id="checkinCalendarModal" class="modal">
+        <div class="modal-box max-w-sm">
+            <div class="modal-head">
+                <h3>📅 Daily Check-In</h3>
+                <button class="modal-x" onclick="closeModal('checkinCalendarModal')">×</button>
+            </div>
+            <p class="text-[11px] text-kopi-500 mb-3">Selesaikan check-in setiap hari untuk klaim hadiah! Hari ke-7, 14, 21 & 28 dapat bonus streak.</p>
+            <div id="checkinCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+            <p class="text-center text-[11px] text-kopi-500 mt-3"><i class="fa-regular fa-bell"></i> Check-in lagi besok</p>
+        </div>
+    </div>
+
+    <!-- Riwayat pesanan -->
+    <div id="orderHistoryModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-clock-rotate-left text-crema-500"></i> Riwayat Pesanan</h3>
+                <button class="modal-x" onclick="closeModal('orderHistoryModal')">×</button>
+            </div>
+            <div id="orderHistoryList" class="space-y-2"></div>
+            <button onclick="closeModal('orderHistoryModal')" class="btn-ghost w-full mt-4">Tutup Riwayat</button>
+        </div>
+    </div>
+
+    <!-- Lacak pesanan -->
+    <div id="trackingModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-truck-fast text-crema-500"></i> Lacak Pesanan</h3>
+                <button class="modal-x" onclick="closeModal('trackingModal')">×</button>
+            </div>
+            <p class="text-xs text-kopi-600 dark:text-kopi-200">Masukkan Nomor HP atau Kode Order kamu.</p>
+            <div class="flex gap-2 mt-2">
+                <input type="text" id="trackingInput" placeholder="08xxx atau NDY-XXXX" class="field !mt-0">
+                <button onclick="trackOrder()" class="btn-primary px-5">Cari</button>
+            </div>
+            <div id="trackingResult" class="space-y-2 mt-3"></div>
+        </div>
+    </div>
+
+    <!-- Share paket hemat -->
+    <div id="shareModal" class="modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <div>
+                    <span class="mini-chip">PROMO EKSKLUSIF</span>
+                    <h3 class="mt-1">Share Paket Diskon Rp2.000</h3>
+                </div>
+                <button class="modal-x" onclick="closeModal('shareModal')">×</button>
+            </div>
+            <div class="p-3 rounded-2xl bg-kopi-100 dark:bg-kopi-800">
+                <p class="text-[10px] text-kopi-500">Menu Paket Hemat:</p>
+                <h4 id="shareMenuName" class="font-extrabold text-sm"></h4>
+                <p class="text-[11px] mt-1">Potongan <b>Rp2.000</b> untuk <b>1x share</b> (berlaku 1x per akun).</p>
+                <span id="shareStatusBadge" class="mini-chip mt-1.5 !bg-emerald-500/15 !text-emerald-600">Tersedia</span>
+            </div>
+            <p class="font-extrabold text-xs mt-4">1. Share Paket Hemat</p>
+            <p class="text-[11px] text-kopi-500">Link otomatis mengarahkan temanmu ke Pendaftaran Akun!</p>
+            <div class="flex gap-2 mt-2">
+                <input type="text" id="shareLinkInput" readonly class="field !mt-0 text-[11px]" />
+                <button onclick="copyShareLink()" class="btn-dark text-[11px] px-3"><i class="fa-regular fa-copy"></i> Salin</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+                <button onclick="shareViaWA()" class="btn-wa text-[11px] py-2"><i class="fa-brands fa-whatsapp"></i> Share ke WhatsApp</button>
+                <button onclick="shareNative()" class="btn-ghost text-[11px] py-2"><i class="fa-solid fa-share-nodes"></i> Bagikan Link</button>
+            </div>
+            <p class="font-extrabold text-xs mt-4">2. Lampirkan Bukti Foto Share ke Teman</p>
+            <p class="text-[11px] text-kopi-500">Upload screenshot bukti kamu sudah share link di atas ke teman atau grup WA/sosmed:</p>
+            <input type="file" id="shareProofInput" accept="image/*" onchange="handleShareProof(event)" class="field text-[11px]" />
+            <img id="shareProofPreview" class="hidden mt-2 max-h-40 rounded-xl mx-auto" alt="Preview" />
+            <div class="grid grid-cols-2 gap-2 mt-4">
+                <button onclick="closeModal('shareModal')" class="btn-ghost">Tutup</button>
+                <button id="btnSubmitShare" onclick="submitShareClaim()" class="btn-primary text-xs">Verifikasi & Klaim Rp2.000</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ADMIN PANEL ========== -->
+    <div id="adminPanel" class="admin-panel">
+        <div class="max-w-3xl mx-auto">
+            <button onclick="closeAdminPanel()" class="admin-back"><i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda</button>
+            <div id="adminLock" class="admin-card text-center py-8">
+                <i class="fa-solid fa-lock text-4xl text-crema-400"></i>
+                <h2 class="font-display font-black text-2xl mt-3">🔐 Admin Only</h2>
+                <p class="text-sm text-kopi-300 mb-4">Masukkan password untuk mengelola order</p>
+                <input type="email" id="adminEmailInput" placeholder="Email admin (akun Supabase Auth)" class="admin-input hidden mb-2" autocomplete="username">
+                <input type="password" id="adminPasswordInput" placeholder="Masukkan password..." class="admin-input" autocomplete="current-password" onkeypress="if(event.key==='Enter') unlockAdmin()">
+                <button onclick="unlockAdmin()" class="btn-primary w-full mt-3"><i class="fa-solid fa-unlock"></i> Buka Dashboard</button>
+            </div>
+            <div id="adminDashboard" class="hidden">
+                <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+                    <h2 class="font-display font-black text-2xl">📋 Dashboard Admin</h2>
+                    <div class="flex gap-2">
+                        <button onclick="exportOrders()" class="admin-btn"><i class="fa-solid fa-download"></i> Export JSON</button>
+                        <button onclick="renderAdmin()" class="admin-btn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                </div>
+                <div id="adminStats" class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4"></div>
+                <div class="admin-card">
+                    <h3 class="font-black text-crema-300 mb-2">📸 Verifikasi Bukti Foto Share Diskon Rp2.000</h3>
+                    <div id="adminShareList" class="space-y-2"></div>
+                </div>
+                <div class="admin-card">
+                    <div class="flex justify-between items-center mb-2 gap-2 flex-wrap">
+                        <h3 class="font-black text-crema-300">🛒 Daftar Pesanan Masuk</h3>
+                        <select id="adminStatusFilter" onchange="renderAdmin()" class="admin-btn"><option value="">Semua status</option><option>Diterima</option><option>Diproses</option><option>Siap Diambil</option><option>Selesai</option><option>Batal</option></select>
+                    </div>
+                    <div id="adminOrderList" class="space-y-2"></div>
+                </div>
+                <div class="admin-card">
+                    <div class="flex justify-between items-center mb-2 gap-2 flex-wrap">
+                        <h3 class="font-black text-crema-300">📦 Stok Menu</h3>
+                        <select id="adminStockBrand" onchange="renderAdminStock()" class="admin-btn"></select>
+                    </div>
+                    <p class="text-[11px] text-kopi-300 mb-2">Matikan untuk menandai menu HABIS. Langsung berlaku untuk semua pengunjung.</p>
+                    <div id="adminStockList" class="grid sm:grid-cols-2 gap-2"></div>
+                </div>
+                <button onclick="adminLogout()" class="admin-btn w-full mt-2"><i class="fa-solid fa-right-from-bracket"></i> Keluar Admin</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/supabase/supabase.js"></script>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

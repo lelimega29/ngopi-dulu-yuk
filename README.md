@@ -1,80 +1,30 @@
-# Ngopi Dulu Yuk! — Web Jasa Order Kopi
+# Ngopi Dulu Yuk! — website toko (katalog multi-brand)
 
-Situs statis (HTML + CSS + JS) yang terhubung ke **Supabase** untuk menu, outlet, akun, poin,
-pesanan, dan admin. Tanpa Supabase, situs tetap jalan dalam mode lokal (data di browser saja).
+Versi baru website **Ngopi Dulu Yuk!** dengan struktur menu seperti refood.store, tapi desainnya
+lebih simpel: satu halaman, ramah HP, warna aksen otomatis ikut brand yang dipilih, plus mode gelap.
+Halaman utama = `index.html` di root. Tidak perlu build/instal apa pun, cukup upload ke hosting statis.
 
----
+Jam buka admin: **07:00–20:00 WIB** (ubah di `config.js` → `openHour` / `closeHour`).
 
-## A. Hubungkan ke Supabase (±10 menit)
+> Website versi lama (terhubung Supabase, akun, poin, Admin Panel) dipindah ke folder `lama/`:
+> buka `https://situsmu/lama/` dan Admin Panel di `https://situsmu/lama/?admin=1`. Panduan Supabase ada di `lama/README.md`.
 
-1. **Buat project** di <https://supabase.com> → *New project* (paket gratis cukup).
-   Pilih region **Singapore** agar cepat dari Indonesia.
-2. **Buat database:** buka *SQL Editor* → *New query* → tempel isi `supabase/schema.sql` → **Run**.
-3. **Isi data awal:** *New query* lagi → tempel isi `supabase/seed.sql` → **Run**.
-   (Berisi menu, outlet contoh, password WiFi, dan pengumuman contoh dari `data.js`.)
-4. **Ambil kunci:** *Project Settings → API Keys* (atau tombol **Connect**). Salin:
-   - **Project URL** → `https://xxxx.supabase.co`
-   - **Publishable key** (`sb_publishable_...`) atau **anon public key**
-   
-   ⚠️ JANGAN pakai *secret* / *service_role* key — key itu tidak boleh ada di website.
-5. **Isi di `data.js`:**
-   ```js
-   supabaseUrl: 'https://xxxx.supabase.co',
-   supabaseKey: 'sb_publishable_xxxxxxxx',
-   ```
-6. **Buat akun admin:**
-   - *Authentication → Users → Add user → Create new user* (isi email + password, centang *Auto Confirm User*).
-   - Salin **User UID**-nya, lalu jalankan di SQL Editor:
-     ```sql
-     insert into public.admins (user_id) values ('TEMPEL-USER-UID-DI-SINI');
-     ```
-   - (Disarankan) *Authentication → Sign In / Providers* → matikan **Allow new users to sign up**.
-7. Upload folder ini ke hosting statis (Netlify, Vercel, GitHub Pages, cPanel) dan buka situsnya.
-   Admin Panel: menu sidebar **Admin Panel** atau `https://situsmu/?admin=1` → login email + password admin.
+## Fitur
+- **10 brand**: Kopi Kenangan, Fore, Tomoro, Janji Jiwa, CHAGEE, Chatime, Starbucks, CGV, Cinépolis, Cinema XXI
+  (link langsung per brand: `?b=fore`, `?b=tomoro`, `?b=cgv`, …)
+- **Mode menu**: Menu satuan · Seliter (diantar) · Bundling (pilih isi paket) · Tiket bioskop (pilih kursi)
+- Cari menu, urutkan (populer/termurah/termahal/A–Z/paling hemat), filter kategori & Best Seller, badge diskon, stok habis
+- Pilih outlet: cari nama/daerah, dikelompokkan per kota, tombol **Pakai lokasi saya**; outlet premium +Rp2.000/item
+- Opsi minuman (ukuran, es, gula), catatan, jumlah
+- Keranjang: nama, WA, alamat (Seliter), waktu pickup (WIB/WITA/WIT), kantung belanja, **voucher**, ringkasan biaya
+- Checkout → pesan rapi ke **WhatsApp admin** + kode pesanan + **QRIS**
+- Password **Wi-Fi** harian, **Leaderboard**, **Riwayat pesanan**, ulasan, popup aturan, status **toko tutup** otomatis
 
-### Update: pilihan outlet dari daftar
-Jika database dibuat sebelum update ini, jalankan **sekali** isi `supabase/update-outlet-list.sql`
-di SQL Editor (aman, tidak menghapus data). File ini menambah kolom `city` ke tabel `outlets`.
+## File yang perlu diubah
+| File | Isi |
+|---|---|
+| `config.js` | Nomor WA admin, jam buka, biaya, voucher, aturan, ulasan, QRIS |
+| `catalog.js` | Semua brand, kategori, menu & harga (harga di sini **contoh**, sesuaikan) |
+| `outlets.js` | Daftar outlet per brand. Kopi Kenangan = 320 outlet dari `data-outlet/outlets-jakarta.csv` |
 
-### Import daftar outlet asli (CSV)
-File di folder `data-outlet/` (mis. `outlets-jakarta.csv`) sudah sesuai kolom tabel `outlets`.
-*Table Editor → outlets → Insert → Import data from CSV* → pilih file → Import.
-ID outlet: Kopi Kenangan 100001+, Tomoro Coffee 200001+, Fore Coffee 300001+ (tidak bentrok dengan outlet contoh 1–25).
-Setelah outlet asli masuk, outlet contoh bisa dihapus: `delete from public.outlets where id between 1 and 25;`
-
-## B. Mengelola data sehari-hari (di Supabase → *Table Editor*)
-
-| Yang ingin diubah | Tabel | Catatan |
-|---|---|---|
-| Menu, harga, foto, best seller | `products` | `image_url` = link foto; `bundle` = isi paket (JSON) |
-| Stok habis/ready | `products.available` | atau lewat **Admin Panel → Stok Menu** |
-| Outlet | `outlets` | Pelanggan pilih brand → kota → outlet. Kolom `city` = isi pilihan kota; `premium = true` → "Outlet Mahal" (+Rp2.000/item) |
-| Password WiFi harian | `settings` key `wifi` | `{"Kopi Kenangan": ["pass1","pass2"], ...}` |
-| Pengumuman / toko buka-tutup | `settings` key `announcement` | `status`: `"BUKA"` / `"TUTUP"` |
-| Status pesanan | Admin Panel | **Selesai** → cashback poin otomatis masuk; **Batal** → poin yang dipakai dikembalikan |
-
-Kategori menu baru otomatis muncul sebagai tab. Biaya (fee jasdor, ongkir, dll) ada di dua
-tempat — **samakan keduanya** jika diubah: `CONFIG` di `data.js` (tampilan) dan bagian
-*KONFIGURASI BIAYA* fungsi `place_order` di `supabase/schema.sql` (perhitungan resmi).
-Setelah mengubah `schema.sql`, jalankan ulang file itu di SQL Editor (aman, tidak menghapus data).
-
-## C. Keamanan (sudah diatur oleh `schema.sql`)
-
-- Semua tabel memakai **Row Level Security**. Pengunjung hanya bisa *membaca* menu, outlet, dan settings.
-- Data customer, pesanan, poin, dan bukti share **tidak bisa dibaca langsung** — hanya lewat fungsi
-  server (login PIN, check-in, order, lacak) atau oleh admin.
-- PIN disimpan sebagai hash bcrypt, bukan teks asli.
-- Total harga, diskon loyalty, diskon poin, promo share, dan cashback **dihitung ulang di server**,
-  jadi tidak bisa dimanipulasi dari browser.
-
-## D. Pengaturan di `data.js`
-
-Sudah diisi: Supabase URL/key, nomor WA admin (`waAdmin` = 085117787848), saluran WA (`waChannel`),
-dan QRIS (`qris.jpg`, JASDOR PIA, NMID ID1026660209408). Nomor admin kedua (`waAdmin2`) opsional —
-jika diisi, tombolnya muncul otomatis di "Cara Order". `adminPassword` hanya dipakai di mode lokal.
-
-## E. Build ulang CSS (hanya jika menambah class Tailwind baru)
-
-```bash
-npx tailwindcss@3 -c tailwind.config.js -i tailwind.src.css -o tailwind.css --minify
-```
+Data keranjang, riwayat & leaderboard disimpan di browser pembeli (localStorage).

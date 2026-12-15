@@ -7,7 +7,7 @@
 const SITE = {
   name: 'Ngopi Dulu Yuk!',
   tagline: 'Your daily dose of coffee & savings',
-  logo: '../logo.svg',
+  logo: 'logo.svg',
 
   // WhatsApp admin (format internasional tanpa +)
   admins: [
@@ -17,13 +17,13 @@ const SITE = {
   waChannel: 'https://whatsapp.com/channel/0029Vb9ruocLo4hb9n6dhH2u',
 
   // Jam operasional (WIB). Di luar jam ini toko tampil "tutup" (menu tetap bisa dilihat).
-  openHour: '08:00',
-  closeHour: '21:00',
+  openHour: '07:00',
+  closeHour: '20:00',
   forceClosed: false,           // true = paksa tutup (mis. libur)
   closedMessage: 'Admin sedang istirahat. Kamu tetap bisa lihat-lihat menu dulu ya!',
 
   // Pembayaran QRIS
-  qris: { image: '../qris.jpg', merchant: 'JASDOR PIA', nmid: 'NMID: ID1026660209408' },
+  qris: { image: 'qris.jpg', merchant: 'JASDOR PIA', nmid: 'NMID: ID1026660209408' },
 
   // Biaya
   fees: {

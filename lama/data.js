@@ -20,7 +20,7 @@ const CONFIG = {
     waAdmin2Display: '',
     waChannel: 'https://whatsapp.com/channel/0029Vb9ruocLo4hb9n6dhH2u',
     // Data QRIS (gambar qris.jpg)
-    qrisImage: 'qris.jpg',
+    qrisImage: '../qris.jpg',
     qrisMerchant: 'JASDOR PIA',
     qrisNmid: 'NMID: ID1026660209408',
     // Password admin panel untuk MODE LOKAL saja (ganti!).
@@ -43,7 +43,7 @@ const CONFIG = {
         status: 'BUKA',
         title: 'Halo Ngopers! ☕',
         message: 'Toko buka seperti biasa hari ini. Yuk pesan kopi favoritmu lebih hemat, tanpa antri!',
-        schedule: 'Senin - Minggu, 08:00 - 21:00',
+        schedule: 'Senin - Minggu, 07:00 - 20:00',
         estimation: 'Jika stok ready!'
     }
 };
