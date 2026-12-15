@@ -1,10 +1,19 @@
 // =====================================================================
 //  NGOPI DULU YUK! — TOKO v2 · KONFIGURASI
 //  Ubah file ini untuk nomor WA, jam buka, biaya, voucher, dll.
-//  Menu & harga ada di catalog.js, outlet ada di outlets.js.
+//
+//  SUPABASE AKTIF → menu, stok, outlet, jam buka, biaya, voucher, Wi-Fi & leaderboard
+//  diambil dari database, dan pesanan tersimpan di tabel `orders` (lihat Admin Panel).
+//  Nilai di file ini (dan catalog.js / outlets.js) hanya CADANGAN jika database tidak bisa dihubungi.
+//  Jalankan supabase/toko-v2.sql sekali di Supabase SQL Editor (lihat README).
 // =====================================================================
 
 const SITE = {
+  // Supabase: Project URL + publishable/anon key (JANGAN service_role / secret key!).
+  // Kosongkan keduanya untuk mode lokal tanpa database.
+  supabaseUrl: 'https://fefyubkxylvqpfoxfyfg.supabase.co',
+  supabaseKey: 'sb_publishable_5qB89lzREyNXmH3FOhA78A_oxzLoNzU',
+
   name: 'Ngopi Dulu Yuk!',
   tagline: 'Your daily dose of coffee & savings',
   logo: 'logo.svg',
@@ -17,6 +26,7 @@ const SITE = {
   waChannel: 'https://whatsapp.com/channel/0029Vb9ruocLo4hb9n6dhH2u',
 
   // Jam operasional (WIB). Di luar jam ini toko tampil "tutup" (menu tetap bisa dilihat).
+  // Dengan Supabase: ubah di Table Editor → settings → key 'toko' (open / close / closed).
   openHour: '07:00',
   closeHour: '20:00',
   forceClosed: false,           // true = paksa tutup (mis. libur)
@@ -25,7 +35,7 @@ const SITE = {
   // Pembayaran QRIS
   qris: { image: 'qris.jpg', merchant: 'JASDOR PIA', nmid: 'NMID: ID1026660209408' },
 
-  // Biaya
+  // Biaya (dengan Supabase: settings → 'toko' → fees)
   fees: {
     servicePerCup: 1000,        // fee jasa per item minuman/makanan
     singleCupFee: 2000,         // tambahan jika pesanan hanya 1 cup
@@ -33,11 +43,9 @@ const SITE = {
     seliterDelivery: 10000      // ongkir pesanan Seliter (wajib alamat)
   },
 
-  // Voucher: kode -> potongan (Rp) dan minimal belanja
-  vouchers: {
-    NGOPIHEMAT: { cut: 2000, min: 30000, label: 'Hemat 2rb' },
-    TEMANNGOPI: { cut: 5000, min: 75000, label: 'Hemat 5rb' }
-  },
+  // Voucher HANYA untuk mode lokal (tanpa Supabase). Kode di sini terlihat publik.
+  // Dengan Supabase, voucher diatur di tabel `vouchers` (rahasia, dicek lewat server).
+  vouchers: {},
 
   // Aturan yang muncul di popup selamat datang
   rules: [

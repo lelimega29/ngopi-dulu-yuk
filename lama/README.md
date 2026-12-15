@@ -49,7 +49,7 @@ Setelah outlet asli masuk, outlet contoh bisa dihapus: `delete from public.outle
 
 | Yang ingin diubah | Tabel | Catatan |
 |---|---|---|
-| Menu, harga, foto, best seller | `products` | `image_url` = link foto; `bundle` = isi paket (JSON) |
+| Menu, harga, foto, best seller | `products` (dipakai juga oleh toko baru, lihat README utama) | `image_url` = link foto; `bundle` = isi paket (JSON) |
 | Stok habis/ready | `products.available` | atau lewat **Admin Panel → Stok Menu** |
 | Outlet | `outlets` | Pelanggan pilih brand → kota → outlet. Kolom `city` = isi pilihan kota; `premium = true` → "Outlet Mahal" (+Rp2.000/item) |
 | Password WiFi harian | `settings` key `wifi` | `{"Kopi Kenangan": ["pass1","pass2"], ...}` |

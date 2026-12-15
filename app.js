@@ -37,21 +37,138 @@
   const fromUrl = (new URLSearchParams(location.search).get('b') || location.hash.slice(1) || '').toLowerCase();
   const S = {
     brand: brandIds.includes(fromUrl) ? fromUrl : store.get('brand', 'kopken'),
-    outlets: store.get('outlets', {}),      // brandId -> index outlet
+    outlets: store.get('outlets2', {}),     // brandId -> id outlet
     mode: null, cat: 'Semua', q: '', sort: 'pop',
-    cart: store.get('cart', { brand: null, outlet: null, lines: [] }),
+    cart: store.get('cart2', { brand: null, outlet: null, lines: [] }),
     form: store.get('form', { name: '', phone: '', address: '' }),
-    pickup: 'now', tz: 'WIB', bag: false, voucher: '', cartNote: ''
+    pickup: 'now', tz: 'WIB', bag: false, voucher: null, cartNote: ''   // voucher: { code, cut, min, label }
   };
   if (!BRANDS[S.brand]) S.brand = 'kopken';
 
   const B = () => BRANDS[S.brand];
-  const outletIdx = (bid = S.brand) => S.outlets[bid];
-  const outletOf = (bid = S.brand) => { const i = outletIdx(bid); const o = OUTLETS[bid]?.[i]; return o ? { i, name: o[0], city: o[1], address: o[2], hours: o[3], premium: !!o[4] } : null; };
+  const outletId = (bid = S.brand) => S.outlets[bid];
+  const outletOf = (bid = S.brand) => { const id = outletId(bid); return id == null ? null : (OUTLET_CACHE[bid] || []).find(o => o.id === id) || null; };
   const outletTitle = (o, bid = S.brand) => o ? `${BRANDS[bid].name} ${o.name}` : '';
   const modesOf = b => MODE_ORDER.filter(m => b.modes[m] && b.modes[m].length);
   const priceOf = (it, bid = S.brand) => it.price + ((outletOf(bid)?.premium && it.mode !== 'tiket') ? PREMIUM_SURCHARGE : 0);
-  const findItem = key => { const [bid, mode, idx] = key.split('-'); return BRANDS[bid]?.modes[mode]?.[+idx]; };
+  let ITEMS = new Map();
+  const findItem = key => ITEMS.get(key);
+  function indexItems() {
+    ITEMS = new Map();
+    Object.values(BRANDS).forEach(b => Object.values(b.modes).forEach(list => list.forEach(it => ITEMS.set(it.key, it))));
+  }
+
+  // ---------- Supabase (REST, tanpa library) ----------
+  // Jika supabaseUrl/supabaseKey di config.js diisi, menu, stok, outlet, jam buka, biaya, voucher,
+  // leaderboard & pesanan memakai database. Jika gagal, website memakai data cadangan lokal.
+  const DB = SITE.supabaseUrl && SITE.supabaseKey ? (() => {
+    const base = SITE.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/';
+    const headers = { apikey: SITE.supabaseKey };
+    async function fail(r) {
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      const err = new Error(j.message || 'HTTP ' + r.status); err.code = j.code; err.status = r.status; return err;
+    }
+    const timeout = ms => (window.AbortSignal && AbortSignal.timeout) ? AbortSignal.timeout(ms) : undefined;
+    return {
+      async get(path, range) {
+        const r = await fetch(base + path, { headers: range ? { ...headers, Range: range } : headers, signal: timeout(12000) });
+        if (!r.ok) throw await fail(r);
+        return r.json();
+      },
+      async rpc(fn, body) {
+        const r = await fetch(base + 'rpc/' + fn, { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: timeout(15000) });
+        if (!r.ok) throw await fail(r);
+        return r.json();
+      }
+    };
+  })() : null;
+  const isBusinessError = e => e && e.code === 'P0001';   // pesan dari `raise exception` di fungsi database
+
+  // Menu dari tabel products → format katalog
+  const inferMode = p => p.mode || (p.bundle ? 'bundling' : /(1l|liter|seliter)/i.test(p.category) ? 'seliter' : 'menu');
+  const inferOpt = (p, mode) => p.options || (mode === 'bundling' || mode === 'tiket' ? 'none' : mode === 'seliter' ? 'liter'
+    : /(snack|roti|food|deli|makan|nasi|pasta|ayam|korean|bakery|toast)/i.test(p.category) ? 'food' : 'drink');
+  const DEFAULT_EMOJI = { tiket: '🎟️', seliter: '🫙', bundling: '🎁', food: '🍽️', tea: '🧋' };
+  function mapProduct(p, b) {
+    const mode = inferMode(p), opt = inferOpt(p, mode);
+    const it = {
+      id: Number(p.id), key: 'p' + p.id, mode, opt, cat: mode === 'bundling' ? 'Bundling' : p.category, name: p.name,
+      price: p.price, normal: p.normal_price || 0, desc: p.description || '', image: p.image_url || '',
+      emoji: p.emoji || DEFAULT_EMOJI[mode] || DEFAULT_EMOJI[opt] || b.emoji, best: !!p.best_seller, soldout: !p.available
+    };
+    if (mode === 'tiket') it.seat = true;
+    if (mode === 'bundling') {
+      it.bundle = true;
+      if (p.pick) { it.pick = p.pick_slots ? p.pick_slots.length : p.pick; it.from = p.pick_from || [].concat(...(p.pick_slots || [])); it.slots = p.pick_slots || null; }
+      else { it.fixed = (p.bundle || []).map(x => x.name + (x.size ? ` (${x.size})` : '')); it.pick = it.fixed.length || 1; }
+      if (!it.desc) it.desc = it.fixed ? it.fixed.join(' + ') : `Pilih ${it.pick} item.`;
+    }
+    return it;
+  }
+  const brandByDb = name => brandIds.find(id => BRANDS[id].db === name || BRANDS[id].name === name);
+
+  let catalogAt = 0;
+  async function loadCatalog() {
+    if (!DB) return false;
+    const [products, settings] = await Promise.all([
+      DB.get('products?select=*&order=sort_order.asc,id.asc'),
+      DB.get('settings?select=key,value').catch(() => [])
+    ]);
+    const grouped = {};
+    products.forEach(p => { const bid = brandByDb(p.brand); if (bid) (grouped[bid] = grouped[bid] || []).push(p); });
+    Object.entries(grouped).forEach(([bid, rows]) => {
+      const b = BRANDS[bid], modes = {};
+      rows.forEach(p => { const it = mapProduct(p, b); (modes[it.mode] = modes[it.mode] || []).push(it); });
+      b.modes = modes; b.fromDb = true;
+    });
+    applySettings(settings);
+    indexItems();
+    catalogAt = Date.now();
+    return true;
+  }
+  function applySettings(rows) {
+    rows.forEach(({ key, value: v }) => {
+      if (!v) return;
+      if (key === 'toko') {
+        if (v.open) SITE.openHour = v.open;
+        if (v.close) SITE.closeHour = v.close;
+        if (v.closed != null) SITE.forceClosed = !!v.closed;
+        if (v.closed_message) SITE.closedMessage = v.closed_message;
+        const f = v.fees || {};
+        const set = (k, src) => { if (f[src] != null) SITE.fees[k] = +f[src]; };
+        set('servicePerCup', 'service_per_cup'); set('singleCupFee', 'single_cup'); set('bag', 'bag'); set('seliterDelivery', 'seliter_delivery');
+        if (f.premium != null) PREMIUM_SURCHARGE = +f.premium;
+        ['drink', 'tea'].forEach(o => { const add = f.large?.[o]; const g = OPTION_SETS[o]?.find(x => x.id === 'size'); if (add != null && g) g.choices[1][1] = +add; });
+      }
+      if (key === 'wifi') brandIds.forEach(id => { const w = v[BRANDS[id].db] || v[BRANDS[id].name]; if (Array.isArray(w) && w.length) BRANDS[id].wifi = w; });
+      if (key === 'announcement' && String(v.status).toUpperCase() === 'TUTUP') SITE.forceClosed = true;
+    });
+  }
+
+  // Outlet: dari database per brand (bertahap 1000 baris), cadangan dari outlets.js
+  const OUTLET_CACHE = {};
+  const localOutlets = bid => (OUTLETS[bid] || []).map((o, i) => ({ id: 'L' + i, local: true, name: o[0], city: o[1], address: o[2], hours: o[3], premium: !!o[4] }));
+  async function loadOutlets(bid) {
+    if (OUTLET_CACHE[bid]) return OUTLET_CACHE[bid];
+    let list = [];
+    const b = BRANDS[bid];
+    if (DB) {
+      try {
+        for (let from = 0; ; from += 1000) {
+          const rows = await DB.get(`outlets?select=*&brand=eq.${encodeURIComponent(b.db)}&order=id.asc`, `${from}-${from + 999}`);
+          rows.forEach(r => {
+            let name = r.name;
+            [b.db, b.name].forEach(pre => { if (name.toLowerCase().startsWith(pre.toLowerCase() + ' ')) name = name.slice(pre.length + 1); });
+            list.push({ id: Number(r.id), name, city: r.city || 'Lainnya', address: r.address || '', hours: r.hours || '', premium: !!r.premium });
+          });
+          if (rows.length < 1000) break;
+        }
+      } catch (e) { console.warn('Gagal memuat outlet dari server:', e); list = []; }
+    }
+    if (!list.length) list = localOutlets(bid);
+    OUTLET_CACHE[bid] = list;
+    return list;
+  }
 
   // ---------- Time / open state (WIB) ----------
   function nowWIB() {
@@ -131,7 +248,8 @@
       <button class="drawer-item" data-act="lb"><span class="di-ico">${ICON.trophy}</span><span>Leaderboard<small>Pelanggan paling setia</small></span></button>
       <button class="drawer-item" data-act="rules"><span class="di-ico">${ICON.book}</span><span>Cara order</span></button>
       ${admins}
-      ${SITE.waChannel ? `<a class="drawer-item" href="${SITE.waChannel}" target="_blank" rel="noopener"><span class="di-ico">${ICON.bell}</span><span>Saluran promo<small>Info promo & jam buka</small></span></a>` : ''}`;
+      ${SITE.waChannel ? `<a class="drawer-item" href="${SITE.waChannel}" target="_blank" rel="noopener"><span class="di-ico">${ICON.bell}</span><span>Saluran promo<small>Info promo & jam buka</small></span></a>` : ''}
+      ${DB ? `<a class="drawer-item" href="lama/?admin=1"><span class="di-ico">🔐</span><span>Admin Panel<small>Pesanan & stok menu</small></span></a>` : ''}`;
     $$('[data-brand]', $('#drawerBody')).forEach(b => b.onclick = () => { closeDrawer(); setBrand(b.dataset.brand); });
     $$('[data-act]', $('#drawerBody')).forEach(b => b.onclick = () => {
       closeDrawer();
@@ -147,7 +265,11 @@
     history.replaceState(null, '', id === 'kopken' ? location.pathname : `?b=${id}`);
     applyBrandColor(); renderAll();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (outletIdx() == null) setTimeout(openOutlets, 350);
+    loadOutlets(id).then(() => {
+      if (S.brand !== id) return;
+      renderOutletCard(); renderMenu();
+      if (outletOf() == null) setTimeout(openOutlets, 250);
+    });
   }
   function renderHero() {
     const b = B();
@@ -173,8 +295,14 @@
       : `<small>Belum pilih outlet</small><b>Pilih outlet ${esc(B().name)} dulu</b>`}</span><span class="oc-change">${o ? 'Ganti' : 'Pilih'}</span>`;
   }
 
-  function openOutlets(sortGeo) {
-    const list = (OUTLETS[S.brand] || []).map((o, i) => ({ i, name: o[0], city: o[1], address: o[2], hours: o[3], premium: !!o[4] }));
+  async function openOutlets(sortGeo) {
+    const bid = S.brand;
+    if (!OUTLET_CACHE[bid]) {
+      openSheet('outletSheet', `${head('Outlet pesanan', `Pilih outlet ${esc(B().name)}`)}<div class="empty-state"><div class="em">⏳</div><b>Memuat daftar outlet…</b></div>`);
+      await loadOutlets(bid);
+      if (S.brand !== bid || !document.getElementById('outletSheet').classList.contains('open')) return;
+    }
+    const list = [...OUTLET_CACHE[bid]];
     const sh = openSheet('outletSheet', `${head('Outlet pesanan', `Pilih outlet ${esc(B().name)}`)}
       <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="outletQ" placeholder="Cari nama outlet atau daerah…" autocomplete="off" /></label>
       <button class="geo" id="geoBtn"><span class="ri">${ICON.geo}</span><span><b>Pakai lokasi saya</b><small>Urutkan dari yang terdekat</small></span></button>
@@ -189,12 +317,12 @@
       let html = '', city = null;
       rowsList.slice(0, 200).forEach(o => {
         if (!geo && o.city !== city) { city = o.city; html += `<div class="city-head">${esc(city)}</div>`; }
-        html += `<button class="row-btn ${o.i === outletIdx() ? 'active' : ''}" data-i="${o.i}"><span class="ri">${ICON.pin}</span><span class="rt"><b>${esc(o.name)}${o.premium ? '<span class="tag">Premium</span>' : ''}</b><small>${esc(o.address)}</small></span><span class="rr">${geo && o.d < 9e9 ? `±${o.d.toFixed(o.d < 10 ? 1 : 0)} km` : esc(o.hours)}</span></button>`;
+        html += `<button class="row-btn ${o.id === outletId() ? 'active' : ''}" data-i="${o.id}"><span class="ri">${ICON.pin}</span><span class="rt"><b>${esc(o.name)}${o.premium ? '<span class="tag">Premium</span>' : ''}</b><small>${esc(o.address)}</small></span><span class="rr">${geo && o.d < 9e9 ? `±${o.d.toFixed(o.d < 10 ? 1 : 0)} km` : esc(o.hours)}</span></button>`;
       });
       if (!rowsList.length) html = `<div class="empty-state"><div class="em">🔍</div><b>Outlet tidak ditemukan</b>Coba kata kunci lain.</div>`;
       else if (rowsList.length > 200) html += `<p class="muted center-txt">Tampil 200 dari ${rowsList.length} outlet. Ketik nama untuk mempersempit.</p>`;
       $('#outletList', sh).innerHTML = html;
-      $$('[data-i]', sh).forEach(b => b.onclick = () => chooseOutlet(+b.dataset.i));
+      $$('[data-i]', sh).forEach(b => b.onclick = () => chooseOutlet(list.find(o => String(o.id) === b.dataset.i).id));
     };
     // Kelompokkan per kota
     list.sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
@@ -213,8 +341,8 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   }
   function chooseOutlet(i) {
-    const prev = outletIdx();
-    S.outlets[S.brand] = i; store.set('outlets', S.outlets);
+    const prev = outletId();
+    S.outlets[S.brand] = i; store.set('outlets2', S.outlets);
     if (S.cart.brand === S.brand && S.cart.lines.length && prev !== i) {
       S.cart.outlet = i; recalcCartPrices(); saveCart();
       toast('Outlet diganti, harga keranjang disesuaikan');
@@ -253,9 +381,9 @@
   function cartCountFor(key) { return S.cart.brand === S.brand ? S.cart.lines.filter(l => l.key === key).reduce((s, l) => s + l.qty, 0) : 0; }
   function cardHTML(it) {
     const p = priceOf(it), off = it.normal > p ? Math.round((1 - p / it.normal) * 100) : 0, n = cartCountFor(it.key);
-    const sub = it.bundle ? `Pilih ${it.pick} item` : (it.desc || it.cat);
+    const sub = it.bundle ? (it.fixed ? it.desc : `Pilih ${it.pick} item`) : (it.desc || it.cat);
     return `<button class="card ${it.soldout ? 'soldout' : ''}" data-key="${it.key}" ${it.soldout ? 'aria-disabled="true"' : ''} aria-label="${esc(it.name)}, ${rp(p)}${it.soldout ? ', habis' : ''}">
-      <div class="tile"><span class="em">${it.emoji || B().emoji}</span>
+      <div class="tile">${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" />` : `<span class="em">${it.emoji || B().emoji}</span>`}
         <div class="badges">${it.best ? '<span class="badge best">🔥 Best</span>' : ''}${off >= 5 ? `<span class="badge off">-${off}%</span>` : ''}</div>
         ${n ? `<span class="in-cart">${n}</span>` : ''}
         ${it.soldout ? '<div class="soldout-tag"><span>Stok habis</span></div>' : ''}
@@ -298,14 +426,14 @@
 
   // ---------- Guard: outlet + cart dari brand lain ----------
   function ensureReady(cb) {
-    if (outletIdx() == null) { toast('Pilih outlet dulu ya'); openOutlets(); return; }
-    if (S.cart.lines.length && (S.cart.brand !== S.brand || S.cart.outlet !== outletIdx())) {
+    if (outletOf() == null) { toast('Pilih outlet dulu ya'); openOutlets(); return; }
+    if (S.cart.lines.length && (S.cart.brand !== S.brand || S.cart.outlet !== outletId())) {
       const ob = BRANDS[S.cart.brand], oo = outletOf(S.cart.brand);
       const sh = openSheet('switchSheet', `<div class="center-txt"><div class="big-ico" style="background:var(--brand-soft)">🛒</div>
         <h3 class="sheet-title">Ganti keranjang?</h3>
         <p class="muted">Keranjangmu masih berisi pesanan dari <b>${esc(oo ? outletTitle(oo, S.cart.brand) : ob.name)}</b>. Satu pesanan hanya untuk satu outlet.</p></div>
         <div class="actions"><button class="btn btn-soft" data-close>Batal</button><button class="btn btn-primary" id="swYes">Kosongkan & lanjut</button></div>`, { center: true });
-      $('#swYes', sh).onclick = () => { S.cart = { brand: S.brand, outlet: outletIdx(), lines: [] }; saveCart(); closeSheet('switchSheet'); renderCartBar(); cb(); };
+      $('#swYes', sh).onclick = () => { S.cart = { brand: S.brand, outlet: outletId(), lines: [] }; saveCart(); closeSheet('switchSheet'); renderCartBar(); cb(); };
       return;
     }
     cb();
@@ -327,7 +455,7 @@
       let qty = 1, seats = [];
       const layout = it.seat ? seatLayout(it) : null;
       const sh = openSheet('itemSheet', `
-        <div class="item-hero">${it.emoji || B().emoji}</div>
+        <div class="item-hero">${it.image ? `<img src="${esc(it.image)}" alt="" />` : it.emoji || B().emoji}</div>
         <div class="eyebrow">${esc(it.cat)}</div>
         <h3 class="item-name">${esc(it.name)}</h3>
         ${it.desc ? `<p class="item-desc">${esc(it.desc)}</p>` : ''}
@@ -368,7 +496,8 @@
         const opts = sets.map(g => g.choices[sel[g.id]][0]);
         const film = it.seat ? $('#ipFilm', sh).value.trim() : '';
         if (it.seat) opts.push('Kursi ' + seats.sort().join(', ')), film && opts.push(film);
-        addLine({ key: it.key, name: it.name, emoji: it.emoji, base: it.price, add: sets.reduce((s, g) => s + g.choices[sel[g.id]][1], 0), unit: unit(), qty: count(), opts, note: $('#ipNote', sh).value.trim(), mode: it.mode, cups: it.seat ? 0 : 1, perUnitSeat: !!it.seat });
+        addLine({ key: it.key, name: it.name, emoji: it.emoji, base: it.price, add: sets.reduce((s, g) => s + g.choices[sel[g.id]][1], 0), unit: unit(), qty: count(), opts, note: $('#ipNote', sh).value.trim(), mode: it.mode, cups: it.seat ? 0 : 1, perUnitSeat: !!it.seat,
+          sel: Object.fromEntries(sets.map(g => [g.id, g.choices[sel[g.id]][0]])), seats: it.seat ? [...seats].sort() : null, film });
         closeSheet('itemSheet');
       };
       upd();
@@ -379,13 +508,15 @@
   function openBundle(bd) {
     ensureReady(() => {
       const menu = B().modes.menu || [];
-      const slotsCats = bd.slots || Array.from({ length: bd.pick }, () => bd.from);
-      const picks = Array(slotsCats.length).fill(null);
-      const pool = menu.filter(i => bd.from.includes(i.cat));
-      const sh = openSheet('bundleSheet', `${head('Bundling · pilih ' + bd.pick, esc(bd.name))}
-        <div class="item-hero" style="height:120px;font-size:64px">${bd.emoji}</div>
+      const fixed = bd.fixed;   // paket isi tetap (kolom products.bundle)
+      const slotsCats = fixed ? fixed.map(() => []) : bd.slots || Array.from({ length: bd.pick }, () => bd.from || []);
+      const picks = fixed ? fixed.map(n => ({ name: n, emoji: '✔️' })) : Array(slotsCats.length).fill(null);
+      const ok = (cats, it) => !cats.length || cats.includes(it.cat);
+      const pool = fixed ? [] : menu.filter(i => slotsCats.some(c => ok(c, i)));
+      const sh = openSheet('bundleSheet', `${head(fixed ? 'Bundling' : 'Bundling · pilih ' + bd.pick, esc(bd.name))}
+        <div class="item-hero" style="height:120px;font-size:64px">${bd.image ? `<img src="${esc(bd.image)}" alt="" />` : bd.emoji}</div>
         <div class="price-row"><span class="price">${rp(priceOf(bd))}</span>${bd.normal ? `<span class="strike">${rp(bd.normal)}</span>` : ''}</div>
-        <div class="note-box">${esc(bd.desc)} Ukuran Regular, es & gula normal (bisa ditulis di catatan).</div>
+        <div class="note-box">${esc(bd.desc)}${fixed ? '' : ' Ukuran Regular, es & gula normal (bisa ditulis di catatan).'}</div>
         <div class="slots" id="bSlots"></div>
         <div class="field-label" id="bTitle"></div>
         <div class="pick-grid" id="bGrid"></div>
@@ -396,14 +527,14 @@
       const draw = () => {
         const ns = nextSlot();
         $('#bSlots', sh).innerHTML = picks.map((p, i) => p
-          ? `<button class="slot filled" data-slot="${i}" aria-label="Hapus ${esc(p.name)}"><span class="em">${p.emoji}</span>${esc(p.name)}<span class="x">ketuk untuk hapus</span></button>`
-          : `<div class="slot ${i === ns ? 'next' : ''}"><span class="em">＋</span>${esc(slotsCats[i].join(' / '))}</div>`).join('');
-        $$('[data-slot]', sh).forEach(s => s.onclick = () => { picks[+s.dataset.slot] = null; draw(); });
+          ? `<button class="slot filled" data-slot="${i}" aria-label="${fixed ? esc(p.name) : 'Hapus ' + esc(p.name)}"><span class="em">${p.emoji}</span>${esc(p.name)}${fixed ? '' : '<span class="x">ketuk untuk hapus</span>'}</button>`
+          : `<div class="slot ${i === ns ? 'next' : ''}"><span class="em">＋</span>${esc(slotsCats[i].join(' / ') || 'Bebas pilih')}</div>`).join('');
+        $$('[data-slot]', sh).forEach(s => s.onclick = () => { if (fixed) return; picks[+s.dataset.slot] = null; draw(); });
         const allowed = ns >= 0 ? slotsCats[ns] : [];
-        $('#bTitle', sh).textContent = ns >= 0 ? `Pilih item ${ns + 1} dari ${picks.length}` : 'Paket lengkap! ✓';
+        $('#bTitle', sh).textContent = fixed ? 'Isi paket' : ns >= 0 ? `Pilih item ${ns + 1} dari ${picks.length}` : 'Paket lengkap! ✓';
         $('#bGrid', sh).innerHTML = pool.map(i => {
           const c = picks.filter(p => p && p.key === i.key).length;
-          const dis = i.soldout || ns < 0 || !allowed.includes(i.cat);
+          const dis = i.soldout || ns < 0 || !ok(allowed, i);
           return `<button class="pick" data-k="${i.key}" ${dis ? 'disabled' : ''}><span class="em">${i.emoji}</span><span>${esc(i.name)}${i.soldout ? '<br><small class="muted">Habis</small>' : ''}</span>${c ? `<span class="cnt">${c}</span>` : ''}</button>`;
         }).join('');
         $$('.pick', sh).forEach(b => b.onclick = () => { const n = nextSlot(); if (n < 0) return; picks[n] = findItem(b.dataset.k); draw(); });
@@ -412,7 +543,8 @@
         $('#bAdd', sh).textContent = done ? `Tambah · ${rp(priceOf(bd))}` : `Pilih ${picks.filter(p => !p).length} lagi`;
       };
       $('#bAdd', sh).onclick = () => {
-        addLine({ key: bd.key, name: bd.name, emoji: bd.emoji, base: bd.price, add: 0, unit: priceOf(bd), qty: 1, opts: picks.map(p => p.name), note: $('#bNote', sh).value.trim(), mode: 'bundling', cups: picks.length });
+        addLine({ key: bd.key, name: bd.name, emoji: bd.emoji, base: bd.price, add: 0, unit: priceOf(bd), qty: 1, opts: picks.map(p => p.name), note: $('#bNote', sh).value.trim(), mode: 'bundling', cups: picks.length,
+          slots: fixed ? null : picks.map(p => p.id) });
         closeSheet('bundleSheet');
       };
       draw();
@@ -420,9 +552,9 @@
   }
 
   // ---------- Cart ----------
-  function saveCart() { store.set('cart', S.cart); }
+  function saveCart() { store.set('cart2', S.cart); }
   function addLine(line) {
-    if (!S.cart.lines.length) { S.cart.brand = S.brand; S.cart.outlet = outletIdx(); }
+    if (!S.cart.lines.length) { S.cart.brand = S.brand; S.cart.outlet = outletId(); }
     const sig = l => l.key + '|' + l.opts.join(',') + '|' + l.note;
     const same = !line.perUnitSeat && S.cart.lines.find(l => sig(l) === sig(line));
     if (same) same.qty += line.qty; else S.cart.lines.push({ id: Date.now() + Math.random(), ...line });
@@ -444,9 +576,10 @@
     const single = cups === 1 && !hasSeliter ? f.singleCupFee : 0;
     const bag = S.bag && !onlyTicket ? f.bag : 0;
     const delivery = hasSeliter ? f.seliterDelivery : 0;
-    const v = SITE.vouchers[S.voucher];
-    const voucher = v && sub >= v.min ? v.cut : 0;
-    const total = Math.max(0, sub + service + single + bag + delivery - voucher);
+    const v = S.voucher;
+    const before = sub + service + single + bag + delivery;
+    const voucher = v && sub >= v.min ? Math.min(v.cut, before) : 0;
+    const total = Math.max(0, before - voucher);
     const items = lines.reduce((s, l) => s + l.qty, 0);
     return { sub, cups, service, single, bag, delivery, voucher, total, items, hasSeliter, onlyTicket };
   }
@@ -488,7 +621,7 @@
       </div>
       <label class="check" id="cBagWrap"><input type="checkbox" id="cBag" ${S.bag ? 'checked' : ''}/> Pakai kantung belanja <span class="muted" style="margin-left:auto">+${rp(SITE.fees.bag)}</span></label>
       <label class="field-label" for="cVoucher">Kode voucher</label>
-      <div class="inline"><input class="field" id="cVoucher" maxlength="20" placeholder="Masukkan kode" value="${esc(S.voucher)}" style="text-transform:uppercase" /><button class="btn btn-dark" id="cVoucherBtn" style="height:48px">Pakai</button></div>
+      <div class="inline"><input class="field" id="cVoucher" maxlength="20" placeholder="Masukkan kode" value="${esc(S.voucher?.code || '')}" style="text-transform:uppercase" /><button class="btn btn-dark" id="cVoucherBtn" style="height:48px">Pakai</button></div>
       <div class="field-error hidden" id="cVoucherMsg"></div>
       <label class="field-label" for="cNote">Catatan pesanan</label>
       <textarea class="field" id="cNote" rows="2" maxlength="500" placeholder="Catatan tambahan untuk admin…">${esc(S.cartNote)}</textarea>
@@ -516,7 +649,7 @@
         + (t.single ? row('Fee order 1 cup', rp(t.single)) : '')
         + (t.bag ? row('Kantung belanja', rp(t.bag)) : '')
         + (t.delivery ? row('Ongkir Seliter', rp(t.delivery)) : '')
-        + (t.voucher ? row(`🎟️ Voucher ${esc(S.voucher)}`, '-' + rp(t.voucher), 'disc') : '')
+        + (t.voucher ? row(`🎟️ Voucher ${esc(S.voucher.code)}`, '-' + rp(t.voucher), 'disc') : '')
         + `<div class="sum-total"><span>Total bayar</span><span class="price">${rp(t.total)}</span></div>`;
       const open = isOpen();
       $('#cWarn', sh).innerHTML = !open ? `<div class="warn">⏰ Toko sedang tutup (buka ${SITE.openHour}–${SITE.closeHour} WIB). Pesanan bisa dikirim lagi saat buka.</div>` : (t.single ? `<div class="warn">💡 Tambah 1 item lagi supaya bebas fee order 1 cup (${rp(SITE.fees.singleCupFee)}).</div>` : '');
@@ -544,13 +677,27 @@
       S.form[{ cName: 'name', cPhone: 'phone', cAddr: 'address' }[id]] = e.target.value; store.set('form', S.form);
       e.target.classList.remove('invalid'); $('#' + id + 'Err', sh).classList.add('hidden');
     }));
-    $('#cVoucherBtn', sh).onclick = () => {
-      const code = $('#cVoucher', sh).value.trim().toUpperCase(), v = SITE.vouchers[code], msg = $('#cVoucherMsg', sh);
-      msg.classList.remove('hidden');
-      if (!code) { S.voucher = ''; msg.classList.add('hidden'); }
-      else if (!v) { S.voucher = ''; msg.style.color = ''; msg.textContent = 'Kode voucher tidak ditemukan.'; }
-      else if (totals().sub < v.min) { S.voucher = code; msg.style.color = 'var(--warn)'; msg.textContent = `Voucher aktif setelah belanja minimal ${rp(v.min)}.`; }
-      else { S.voucher = code; msg.style.color = 'var(--ok)'; msg.textContent = `Voucher ${v.label} dipakai ✓`; }
+    $('#cVoucherBtn', sh).onclick = async () => {
+      const code = $('#cVoucher', sh).value.trim().toUpperCase(), msg = $('#cVoucherMsg', sh), btn = $('#cVoucherBtn', sh);
+      msg.classList.remove('hidden'); msg.style.color = '';
+      if (!code) { S.voucher = null; msg.classList.add('hidden'); drawSum(); return; }
+      let v = null, found = false;
+      btn.disabled = true;
+      try {
+        if (DB) {
+          const r = await DB.rpc('check_voucher', { p_code: code, p_subtotal: totals().sub });
+          found = !!r.code; if (found) v = { code: r.code, cut: r.cut, min: r.min, label: r.label };
+        } else {
+          const l = SITE.vouchers?.[code]; found = !!l; if (found) v = { code, cut: l.cut, min: l.min, label: l.label };
+        }
+      } catch (e) { msg.textContent = 'Gagal cek voucher, coba lagi.'; btn.disabled = false; return; }
+      btn.disabled = false;
+      if (!found) { S.voucher = null; msg.textContent = 'Kode voucher tidak ditemukan.'; }
+      else {
+        S.voucher = v;
+        if (totals().sub < v.min) { msg.style.color = 'var(--warn)'; msg.textContent = `Voucher aktif setelah belanja minimal ${rp(v.min)}.`; }
+        else { msg.style.color = 'var(--ok)'; msg.textContent = `Voucher ${v.label} dipakai ✓`; }
+      }
       drawSum();
     };
     $('#cReset', sh).onclick = () => { S.cart.lines = []; changed(); };
@@ -558,7 +705,7 @@
     drawLines(); drawPickup(); drawSum();
   }
 
-  function checkout(sh) {
+  async function checkout(sh) {
     const t = totals(), name = S.form.name.trim(), phone = S.form.phone.replace(/[^\d+]/g, ''), addr = S.form.address.trim();
     let bad = null;
     const fail = (id) => { $('#' + id, sh).classList.add('invalid'); $('#' + id + 'Err', sh).classList.remove('hidden'); bad = bad || $('#' + id, sh); };
@@ -569,8 +716,40 @@
     if (S.pickup === 'custom' && !t.hasSeliter && !$('#cTime', sh).value) return toast('Pilih jam pickup dulu');
 
     const b = BRANDS[S.cart.brand], o = outletOf(S.cart.brand);
-    const code = 'NDY-' + Math.random().toString(36).slice(2, 7).toUpperCase();
     const when = t.hasSeliter ? 'Diantar' : (S.pickup === 'now' ? 'Secepatnya' : `${$('#cTime', sh).value} ${S.tz}`);
+    const lines = S.cart.lines;
+
+    // Buka tab WhatsApp sekarang (masih di dalam klik) supaya tidak diblokir browser; alamatnya diisi setelah pesanan tersimpan.
+    let waWin = null;
+    try { waWin = window.open('', '_blank'); if (waWin) waWin.opener = null; } catch (e) {}
+    const go = $('#cGo', sh); go.disabled = true; go.textContent = 'Mengirim pesanan…';
+
+    // Simpan ke Supabase (harga dihitung ulang di server). Jika server tidak bisa dihubungi, tetap kirim via WhatsApp.
+    let res = null;
+    if (DB && b.fromDb && o && !o.local) {
+      try {
+        res = await DB.rpc('place_order_v2', { p_order: {
+          brand: b.db, outlet_id: o.id, name, phone, address: t.hasSeliter ? addr : '', pickup: when,
+          bag: S.bag, voucher: S.voucher?.code || '', note: S.cartNote.trim(),
+          items: lines.map(l => ({ product_id: findItem(l.key)?.id, qty: l.qty, size: l.sel?.size, ice: l.sel?.ice, sugar: l.sel?.sugar,
+            note: l.note, seats: l.seats || undefined, film: l.film || undefined, slots: l.slots || undefined }))
+        } });
+      } catch (e) {
+        if (isBusinessError(e)) {
+          if (waWin) waWin.close();
+          go.disabled = false; go.innerHTML = `${ICON.wa} Kirim ke WhatsApp`;
+          $('#cWarn', sh).innerHTML = `<div class="warn">⚠️ ${esc(e.message)}</div>`;
+          $('#cWarn', sh).scrollIntoView({ block: 'center', behavior: 'smooth' });
+          if (/habis|tidak ditemukan|tutup/i.test(e.message)) refreshCatalog(true);
+          return;
+        }
+        console.warn('Pesanan tidak tersimpan di server, dikirim via WhatsApp saja:', e);
+      }
+    }
+    const T = res ? { sub: res.subtotal, service: res.service, single: res.single, bag: res.bag, delivery: res.delivery, voucher: res.voucher_disc, total: res.total } : t;
+    const code = res ? res.code : 'NDY-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+    const vcode = res ? res.voucher_code : S.voucher?.code;
+
     const L = [];
     L.push(`*PESANAN ${SITE.name.toUpperCase()}*`, `Kode: *${code}*`, '');
     L.push(`🏪 ${o ? outletTitle(o, S.cart.brand) : b.name}`);
@@ -578,32 +757,34 @@
     L.push(`👤 ${name}${phone ? ` (${phone})` : ''}`);
     L.push(t.hasSeliter ? `🏠 Antar ke: ${addr}` : `⏰ ${b.cinema ? 'Ambil tiket' : 'Pickup'}: ${when}`);
     L.push('', '*Pesanan:*');
-    S.cart.lines.forEach((l, i) => {
-      L.push(`${i + 1}. ${l.name} x${l.qty} = ${rp(l.unit * l.qty)}`);
+    lines.forEach((l, i) => {
+      const unit = res?.items?.[i]?.price ?? l.unit;
+      L.push(`${i + 1}. ${l.name} x${l.qty} = ${rp(unit * l.qty)}`);
       l.opts.length && L.push(`   ${l.mode === 'bundling' ? 'Isi: ' : ''}${l.opts.join(', ')}`);
       l.note && L.push(`   Catatan: ${l.note}`);
     });
-    L.push('', `Subtotal: ${rp(t.sub)}`);
-    t.service && L.push(`Fee jasa: ${rp(t.service)}`);
-    t.single && L.push(`Fee order 1 cup: ${rp(t.single)}`);
-    t.bag && L.push(`Kantung belanja: ${rp(t.bag)}`);
-    t.delivery && L.push(`Ongkir Seliter: ${rp(t.delivery)}`);
-    t.voucher && L.push(`Voucher ${S.voucher}: -${rp(t.voucher)}`);
-    L.push(`*TOTAL: ${rp(t.total)}*`);
+    L.push('', `Subtotal: ${rp(T.sub)}`);
+    T.service && L.push(`Fee jasa: ${rp(T.service)}`);
+    T.single && L.push(`Fee order 1 cup: ${rp(T.single)}`);
+    T.bag && L.push(`Kantung belanja: ${rp(T.bag)}`);
+    T.delivery && L.push(`Ongkir Seliter: ${rp(T.delivery)}`);
+    T.voucher && L.push(`Voucher ${vcode}: -${rp(T.voucher)}`);
+    L.push(`*TOTAL: ${rp(T.total)}*`);
     S.cartNote.trim() && L.push('', `Catatan: ${S.cartNote.trim()}`);
     L.push('', 'Mohon dicek ketersediaannya ya, terima kasih 🙏');
     const admin = SITE.admins[0];
     const url = `https://wa.me/${admin.wa}?text=${encodeURIComponent(L.join('\n'))}`;
 
     const orders = store.get('orders', []);
-    orders.unshift({ code, at: Date.now(), name, brand: b.name, outlet: o ? o.name : '', total: t.total, cups: Math.max(t.cups, t.items), items: S.cart.lines.map(l => `${l.name} x${l.qty}`) });
+    orders.unshift({ code, at: Date.now(), name, brand: b.name, outlet: o ? o.name : '', total: T.total, cups: Math.max(t.cups, t.items), items: lines.map(l => `${l.name} x${l.qty}`), saved: !!res });
     store.set('orders', orders.slice(0, 50));
     store.set('me', name);
 
-    window.open(url, '_blank', 'noopener');
-    S.cart = { brand: null, outlet: null, lines: [] }; S.voucher = ''; S.cartNote = ''; S.bag = false;
+    if (waWin && !waWin.closed) waWin.location.href = url;
+    else window.open(url, '_blank', 'noopener');
+    S.cart = { brand: null, outlet: null, lines: [] }; S.voucher = null; S.cartNote = ''; S.bag = false;
     saveCart(); renderCartBar(); renderMenu(); closeSheet('cartSheet');
-    setTimeout(() => openSent(code, t.total, url), 250);
+    setTimeout(() => openSent(code, T.total, url), 250);
   }
   function openSent(code, total, url) {
     const q = SITE.qris;
@@ -629,20 +810,32 @@
       <p class="muted" style="font-size:13px">Password bisa berubah sewaktu-waktu. Tanyakan barista jika tidak bisa terhubung.</p>`, { center: true });
     $('#wCopy', sh).onclick = () => { navigator.clipboard?.writeText(pass).then(() => toast('Password disalin'), () => toast(pass)); };
   }
-  function openLeaderboard(period = 'week') {
-    const orders = store.get('orders', []), me = store.get('me', '');
-    const since = { week: Date.now() - 7 * 864e5, month: Date.now() - 30 * 864e5, all: 0 }[period];
-    const factor = { week: .2, month: .55, all: 1 }[period];
-    const tally = {};
-    SITE.leaderboardSeed.forEach(s => tally[s.name] = Math.max(1, Math.round(s.cups * factor)));
-    orders.filter(o => o.at >= since).forEach(o => tally[o.name] = (tally[o.name] || 0) + o.cups);
-    const top = Object.entries(tally).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const sh = openSheet('lbSheet', `${head('Top 10', 'Leaderboard 🏆')}
+  async function openLeaderboard(period = 'week') {
+    const me = store.get('me', '');
+    const shell = body => openSheet('lbSheet', `${head('Top 10', 'Leaderboard 🏆')}
       <p class="muted" style="margin:-4px 0 12px">Apresiasi pelanggan paling setia ❤️</p>
       <div class="seg" style="margin-bottom:12px">${[['week', 'Minggu ini'], ['month', 'Bulan ini'], ['all', 'Semua']].map(([k, v]) => `<button data-p="${k}" class="${k === period ? 'active' : ''}">${v}</button>`).join('')}</div>
-      <div class="list">${top.map(([n, c], i) => `<div class="lb-row ${me && n === me ? 'me' : ''}"><span class="lb-rank">${i + 1}</span><span class="avatar">${esc(n[0] || '?')}</span><span class="lb-name">${esc(n)}</span><span class="lb-cups">${c} cup</span></div>`).join('')}</div>
-      <p class="muted" style="font-size:12.5px;margin-top:12px">Dihitung dari jumlah cup yang dipesan. Pesananmu dari perangkat ini ikut dihitung.</p>`);
-    $$('[data-p]', sh).forEach(b => b.onclick = () => openLeaderboard(b.dataset.p));
+      ${body}`);
+    const bind = sh => $$('[data-p]', sh).forEach(b => b.onclick = () => openLeaderboard(b.dataset.p));
+    let top = null;
+    if (DB) {
+      bind(shell('<div class="empty-state"><div class="em">⏳</div><b>Memuat peringkat…</b></div>'));
+      try { top = (await DB.rpc('leaderboard', { p_period: period })).map(r => [r.name, r.cups]); }
+      catch (e) { console.warn('Leaderboard server gagal, pakai data lokal:', e); }
+    }
+    if (!top) {   // cadangan: contoh + pesanan dari perangkat ini
+      const orders = store.get('orders', []);
+      const since = { week: Date.now() - 7 * 864e5, month: Date.now() - 30 * 864e5, all: 0 }[period];
+      const factor = { week: .2, month: .55, all: 1 }[period];
+      const tally = {};
+      SITE.leaderboardSeed.forEach(s => tally[s.name] = Math.max(1, Math.round(s.cups * factor)));
+      orders.filter(o => o.at >= since && !o.saved).forEach(o => tally[o.name] = (tally[o.name] || 0) + o.cups);
+      top = Object.entries(tally).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    }
+    const myFirst = (me || '').trim().split(/\s+/)[0];
+    bind(shell(`${top.length ? `<div class="list">${top.map(([n, c], i) => `<div class="lb-row ${myFirst && n === myFirst ? 'me' : ''}"><span class="lb-rank">${i + 1}</span><span class="avatar">${esc((n || '?')[0])}</span><span class="lb-name">${esc(n)}</span><span class="lb-cups">${c} cup</span></div>`).join('')}</div>`
+      : '<div class="empty-state"><div class="em">🏆</div><b>Belum ada peringkat</b>Jadilah yang pertama di periode ini!</div>'}
+      <p class="muted" style="font-size:12.5px;margin-top:12px">Dihitung dari jumlah cup & tiket yang dipesan (pesanan batal tidak dihitung).</p>`));
   }
   function openOrders() {
     const orders = store.get('orders', []);
@@ -656,7 +849,7 @@
       <h3 class="sheet-title" style="margin-top:8px">Selamat datang! Baca dulu ya</h3></div>
       <ol class="rules">${SITE.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
       <button class="btn btn-primary btn-block" id="welGo" style="margin-top:14px" autofocus>Siap, mulai pesan!</button>`, { center: true });
-    $('#welGo', sh).onclick = () => { store.set('welcomed', true); closeSheet('welcomeSheet'); if (outletIdx() == null) setTimeout(openOutlets, 300); };
+    $('#welGo', sh).onclick = () => { store.set('welcomed', true); closeSheet('welcomeSheet'); if (outletOf() == null) setTimeout(openOutlets, 300); };
     return true;
   }
   function renderClosed() {
@@ -702,13 +895,36 @@
   $('#cartBar').onclick = openCart;
   let qT; $('#search').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { S.q = e.target.value; renderMenu(); }, 120); });
 
-  $('#menu').innerHTML = `<div class="grid">${'<div class="skel"></div>'.repeat(6)}</div>`;
-  applyBrandColor();
-  renderAll(); renderReviews(); renderFoot();
-  const open = renderClosed();
-  setInterval(renderClosed, 60000);
-  if (!openWelcome(false)) {
-    if (!open && !sessionStorage.getItem('ndy2.closedSeen')) { sessionStorage.setItem('ndy2.closedSeen', '1'); openClosed(); }
-    else if (outletIdx() == null) setTimeout(openOutlets, 400);
+  // Muat ulang stok/menu saat kembali ke tab (paling cepat tiap 60 detik)
+  async function refreshCatalog(force) {
+    if (!DB || (!force && Date.now() - catalogAt < 60000)) return;
+    try { await loadCatalog(); recalcCartPrices(); renderModes(); renderCats(); renderMenu(); renderCartBar(); renderClosed(); } catch (e) {}
   }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCatalog(); });
+
+  async function init() {
+    $('#menu').innerHTML = `<div class="grid">${'<div class="skel"></div>'.repeat(6)}</div>`;
+    applyBrandColor();
+    renderHero(); renderBrandStrip(); renderReviews();
+    indexItems();
+    if (DB) {
+      try { await loadCatalog(); }
+      catch (e) { console.warn('Gagal memuat menu dari server:', e); toast('Gagal memuat menu terbaru, menampilkan data cadangan'); }
+    }
+    await Promise.all([...new Set([S.brand, S.cart.brand].filter(Boolean))].map(loadOutlets));
+    // Buang isi keranjang yang menunya sudah tidak ada / outletnya tidak valid
+    if (S.cart.lines.length) {
+      S.cart.lines = S.cart.lines.filter(l => findItem(l.key));
+      if (!outletOf(S.cart.brand) || S.cart.outlet !== outletId(S.cart.brand)) S.cart.lines = [];
+      recalcCartPrices(); saveCart();
+    }
+    renderAll(); renderFoot();
+    const open = renderClosed();
+    setInterval(renderClosed, 60000);
+    if (!openWelcome(false)) {
+      if (!open && !sessionStorage.getItem('ndy2.closedSeen')) { sessionStorage.setItem('ndy2.closedSeen', '1'); openClosed(); }
+      else if (outletOf() == null) setTimeout(openOutlets, 400);
+    }
+  }
+  init();
 })();

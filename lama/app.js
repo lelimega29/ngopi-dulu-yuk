@@ -873,7 +873,7 @@ function orderCardHtml(o, withSteps) {
         ${withSteps && o.status !== 'Batal' ? `<div class="flex mt-2">${STEPS.map((s, i) => `<div class="flex-1 text-center"><div class="h-1.5 rounded-full ${i <= idx ? 'bg-crema-500' : 'bg-kopi-200 dark:bg-kopi-800'} mx-0.5"></div><p class="text-[9px] mt-1 font-bold ${i <= idx ? 'text-crema-600' : 'text-kopi-500'}">${s}</p></div>`).join('')}</div>` : ''}
     </div>`;
 }
-const methodLabel = (m) => m === 'Ojol' ? 'Delivery Ojol' : m === 'Tim' ? 'Delivery Tim Ngopi Dulu Yuk!' : m === 'Pickup' ? 'Pickup' : (m || '');
+const methodLabel = (m) => m === 'Ojol' ? 'Delivery Ojol' : m === 'Tim' ? 'Delivery Tim Ngopi Dulu Yuk!' : m === 'Antar' ? 'Diantar (Seliter)' : m === 'Pickup' ? 'Pickup' : (m || '');
 async function openOrderHistory() {
     $('orderHistoryList').innerHTML = '<p class="text-center text-xs text-kopi-500 py-6"><i class="fa-solid fa-spinner fa-spin"></i> Memuat...</p>';
     openModal('orderHistoryModal');
@@ -1279,7 +1279,8 @@ async function adminLogout() {
 function showAdminDashboard() {
     $('adminLock').classList.add('hidden');
     $('adminDashboard').classList.remove('hidden');
-    $('adminStockBrand').innerHTML = BRANDS.map(b => `<option ${b.name === selectedBrand ? 'selected' : ''}>${b.name}</option>`).join('');
+    const stockBrands = [...new Set([...BRANDS.map(b => b.name), ...PRODUCTS.map(p => p.brand)])];
+    $('adminStockBrand').innerHTML = stockBrands.map(b => `<option ${b === selectedBrand ? 'selected' : ''}>${esc(b)}</option>`).join('');
     renderAdmin();
     renderAdminStock();
 }
@@ -1298,10 +1299,10 @@ async function renderAdmin() {
                     <div><p class="font-black">${esc(o.code)} · ${esc(o.customer_name)}</p><p class="text-[11px] text-kopi-300"><a class="underline" target="_blank" href="https://wa.me/62${normPhone(o.customer_phone).slice(1)}">${esc(o.customer_phone)}</a> · ${new Date(o.created_at).toLocaleString('id-ID')}</p></div>
                     <select onchange="setOrderStatus('${esc(o.code)}', this.value)">${STATUSES.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
                 </div>
-                <p class="text-[11px] mt-1 text-kopi-200">${esc(o.brand)} · ${esc(o.outlet_name)} · ${esc(methodLabel(o.method))} · ${esc(o.pickup)}</p>
+                <p class="text-[11px] mt-1 text-kopi-200">${esc(o.brand)} · ${esc(o.outlet_name)} · ${esc(methodLabel(o.method))}${o.pickup ? ' · ' + esc(o.pickup) : ''}</p>
                 ${o.address ? `<p class="text-[11px] text-kopi-200">📍 ${esc(o.address)}</p>` : ''}
-                <ul class="text-[11px] mt-1 list-disc pl-4">${(o.items || []).map(i => `<li>${esc(i.name)} ${i.detail ? `<span class="text-kopi-300">(${esc(i.detail)})</span>` : ''} ${i.note ? `— 📝 ${esc(i.note)}` : ''} — ${rp(i.price)}</li>`).join('')}</ul>
-                <p class="text-[10px] text-kopi-300 mt-1">Subtotal ${rp(o.subtotal)} · Jasdor ${rp(o.jasdor)}${o.delivery ? ' · Ongkir ' + rp(o.delivery) : ''}${o.loyalty_disc ? ' · Loyalty -' + rp(o.loyalty_disc) : ''}${o.share_disc ? ' · Share -' + rp(o.share_disc) : ''}${o.point_disc ? ' · Poin -' + rp(o.point_disc) : ''}${o.cashback ? ' · Cashback +' + o.cashback + ' poin' : ''}</p>
+                <ul class="text-[11px] mt-1 list-disc pl-4">${(o.items || []).map(i => i.qty === 0 ? `<li>📝 ${esc(i.note)}</li>` : `<li>${esc(i.name)}${i.qty > 1 ? ` <b>x${i.qty}</b>` : ''} ${i.detail ? `<span class="text-kopi-300">(${esc(i.detail)})</span>` : ''} ${i.note ? `— 📝 ${esc(i.note)}` : ''} — ${rp(i.price * (i.qty || 1))}</li>`).join('')}</ul>
+                <p class="text-[10px] text-kopi-300 mt-1">Subtotal ${rp(o.subtotal)} · Jasdor ${rp(o.jasdor)}${o.delivery ? ' · Ongkir ' + rp(o.delivery) : ''}${o.bag ? ' · Kantung ' + rp(o.bag) : ''}${o.voucher_disc ? ' · Voucher ' + esc(o.voucher_code) + ' -' + rp(o.voucher_disc) : ''}${o.loyalty_disc ? ' · Loyalty -' + rp(o.loyalty_disc) : ''}${o.share_disc ? ' · Share -' + rp(o.share_disc) : ''}${o.point_disc ? ' · Poin -' + rp(o.point_disc) : ''}${o.cashback ? ' · Cashback +' + o.cashback + ' poin' : ''}</p>
                 <p class="text-right font-black text-crema-300 mt-1">${rp(o.total)}</p>
             </div>`).join('') : '<p class="text-center text-sm text-kopi-300 py-6">Belum ada pesanan.</p>';
         $('adminShareList').innerHTML = shares.length ? shares.map(s => `

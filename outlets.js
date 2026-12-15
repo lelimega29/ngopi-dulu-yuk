@@ -4,7 +4,7 @@
 //  Brand lain berisi outlet contoh — tambah/hapus sesuai kebutuhan.
 //  premium = 1 -> harga +PREMIUM_SURCHARGE per item (outlet mall/bandara).
 // =====================================================================
-const PREMIUM_SURCHARGE = 2000;
+let PREMIUM_SURCHARGE = 2000;   // ditimpa oleh settings.toko di Supabase (fees.premium)
 
 // Titik tengah kota untuk fitur "Pakai lokasi saya"
 const CITY_COORDS = {

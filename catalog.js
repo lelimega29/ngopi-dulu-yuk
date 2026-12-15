@@ -4,6 +4,11 @@
 //    flag: 'best' = Best Seller, 'habis' = stok habis, 'best habis' = keduanya, '' = biasa
 //  Harga di sini CONTOH — sesuaikan dengan harga promo kamu.
 //  Opsi (ukuran/es/gula) otomatis dari `opt` di tiap section.
+//
+//  ⚠️ Jika Supabase aktif (config.js), menu diambil dari tabel `products` di Supabase
+//  dan file ini hanya dipakai sebagai cadangan (offline / brand yang belum ada di database).
+//  `db` = nama brand di kolom products.brand / outlets.brand.
+//  `id0` = awal nomor id produk brand ini di supabase/toko-v2.sql.
 // =====================================================================
 
 const OPTION_SETS = {
@@ -35,7 +40,7 @@ function rows(opt, list) {
 const BRANDS = {
   // -------------------------------------------------------------- KOPI KENANGAN
   kopken: {
-    name: 'Kopi Kenangan', short: 'KK', color: '#C8102E', soft: '#FFE3E7', emoji: '☕',
+    name: 'Kopi Kenangan', db: 'Kopi Kenangan', id0: 1000, short: 'KK', color: '#C8102E', soft: '#FFE3E7', emoji: '☕',
     wifi: ['NgopiSantuy#01', 'KenanganManis', 'MantanTerindah'],
     modes: {
       menu: [
@@ -86,7 +91,7 @@ const BRANDS = {
 
   // -------------------------------------------------------------- FORE
   fore: {
-    name: 'Fore', short: 'FC', color: '#0E7A4F', soft: '#DDF5EA', emoji: '🌿',
+    name: 'Fore', db: 'Fore Coffee', id0: 2000, short: 'FC', color: '#0E7A4F', soft: '#DDF5EA', emoji: '🌿',
     wifi: ['Foreveryone', 'ForeTheWin'],
     modes: {
       menu: [
@@ -133,7 +138,7 @@ const BRANDS = {
 
   // -------------------------------------------------------------- TOMORO
   tomoro: {
-    name: 'Tomoro', short: 'TC', color: '#EF6C00', soft: '#FFEBD6', emoji: '🧡',
+    name: 'Tomoro', db: 'Tomoro Coffee', id0: 3000, short: 'TC', color: '#EF6C00', soft: '#FFEBD6', emoji: '🧡',
     wifi: ['TerimaKasih', 'TomoroLovers'],
     modes: {
       menu: [
@@ -173,7 +178,7 @@ const BRANDS = {
 
   // -------------------------------------------------------------- JANJI JIWA
   jiwa: {
-    name: 'Janji Jiwa', short: 'JJ', color: '#9C2A2A', soft: '#F8E1DF', emoji: '🤎',
+    name: 'Janji Jiwa', db: 'Janji Jiwa', id0: 4000, short: 'JJ', color: '#9C2A2A', soft: '#F8E1DF', emoji: '🤎',
     wifi: [],
     modes: {
       menu: [
@@ -201,7 +206,7 @@ const BRANDS = {
 
   // -------------------------------------------------------------- CHAGEE
   chagee: {
-    name: 'CHAGEE', short: 'CG', color: '#A0702A', soft: '#F6ECDC', emoji: '🍵',
+    name: 'CHAGEE', db: 'CHAGEE', id0: 5000, short: 'CG', color: '#A0702A', soft: '#F6ECDC', emoji: '🍵',
     wifi: [],
     modes: {
       menu: rows('tea', [
@@ -220,7 +225,7 @@ const BRANDS = {
 
   // -------------------------------------------------------------- CHATIME
   chatime: {
-    name: 'Chatime', short: 'CT', color: '#6A2C91', soft: '#EFE2F7', emoji: '🧋',
+    name: 'Chatime', db: 'Chatime', id0: 6000, short: 'CT', color: '#6A2C91', soft: '#EFE2F7', emoji: '🧋',
     wifi: [],
     modes: {
       menu: rows('tea', [
@@ -240,7 +245,7 @@ const BRANDS = {
 
   // -------------------------------------------------------------- STARBUCKS
   starbucks: {
-    name: 'Starbucks', short: 'SB', color: '#00704A', soft: '#D9F1E6', emoji: '⭐',
+    name: 'Starbucks', db: 'Starbucks', id0: 7000, short: 'SB', color: '#00704A', soft: '#D9F1E6', emoji: '⭐',
     wifi: [],
     modes: {
       menu: [
@@ -269,7 +274,7 @@ const BRANDS = {
 
   // -------------------------------------------------------------- CGV
   cgv: {
-    name: 'CGV Cinemas', short: 'CGV', color: '#E1261C', soft: '#FDE2E0', emoji: '🎬', cinema: true,
+    name: 'CGV Cinemas', db: 'CGV Cinemas', id0: 8000, short: 'CGV', color: '#E1261C', soft: '#FDE2E0', emoji: '🎬', cinema: true,
     wifi: [],
     modes: {
       tiket: rows('none', [
@@ -292,7 +297,7 @@ const BRANDS = {
 
   // -------------------------------------------------------------- CINEPOLIS
   cinepolis: {
-    name: 'Cinépolis', short: 'CP', color: '#1A3D8F', soft: '#E0E8F8', emoji: '🎥', cinema: true,
+    name: 'Cinépolis', db: 'Cinepolis', id0: 9000, short: 'CP', color: '#1A3D8F', soft: '#E0E8F8', emoji: '🎥', cinema: true,
     wifi: [],
     modes: {
       tiket: rows('none', [
@@ -310,7 +315,7 @@ const BRANDS = {
 
   // -------------------------------------------------------------- XXI
   xxi: {
-    name: 'Cinema XXI', short: 'XXI', color: '#B08A2E', soft: '#F7EFD9', emoji: '🎞️', cinema: true,
+    name: 'Cinema XXI', db: 'Cinema XXI', id0: 10000, short: 'XXI', color: '#B08A2E', soft: '#F7EFD9', emoji: '🎞️', cinema: true,
     wifi: [],
     modes: {
       tiket: rows('none', [
@@ -338,13 +343,16 @@ const MODE_LABELS = {
   tiket: { label: 'Tiket', icon: '🎟️', note: 'Pilih tiket lalu tentukan kursimu. Jadwal film dikonfirmasi admin via WhatsApp.' }
 };
 
-// Beri key unik tiap item
-Object.entries(BRANDS).forEach(([bid, b]) => {
-  Object.entries(b.modes).forEach(([mode, list]) => {
-    list.forEach((it, idx) => {
-      it.key = `${bid}-${mode}-${idx}`;
+// Beri id & key unik tiap item (id sama dengan id produk di supabase/toko-v2.sql)
+Object.values(BRANDS).forEach(b => {
+  let n = 0;
+  ['menu', 'seliter', 'bundling', 'tiket'].forEach(mode => {
+    (b.modes[mode] || []).forEach(it => {
+      it.id = b.id0 + (++n);
+      it.key = 'p' + it.id;
       it.mode = mode;
-      if (mode === 'bundling') { it.cat = 'Bundling'; it.bundle = true; }
+      if (mode === 'tiket') it.seat = true;
+      if (mode === 'bundling') { it.cat = 'Bundling'; it.bundle = true; it.opt = 'none'; }
     });
   });
 });

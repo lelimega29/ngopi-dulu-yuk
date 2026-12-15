@@ -393,3 +393,7 @@ textarea.field { resize: vertical; min-height: 48px; }
 [data-theme="dark"] .badge { background: #2A231E; color: var(--ink); }
 [data-theme="dark"] .badge.best { background: #FFD43B; color: #4A3300; }
 [data-theme="dark"] .badge.off { background: var(--brand); color: #fff; }
+
+/* Foto produk dari Supabase (kolom image_url) */
+.card .tile img, .item-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.item-hero { overflow: hidden; }
