@@ -1,4 +1,6 @@
-# Ngopi Dulu Yuk! — Web Jasa Order Kopi
+# Kopi Pia — Web Jasa Order Kopi
+
+*Beli kopi murah disini aja.* Roadmap bisnis: lihat [`ROADMAP.md`](ROADMAP.md).
 
 Situs statis (HTML + CSS + JS) yang terhubung ke **Supabase** untuk menu, outlet, akun, poin,
 pesanan, dan admin. Tanpa Supabase, situs tetap jalan dalam mode lokal (data di browser saja).

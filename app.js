@@ -323,7 +323,7 @@ const SIDEBAR_ITEMS = [
     ['fa-money-bill-wave', 'Informasi Fee Jasdor', () => openModal('jasdorModal')],
     ['fa-circle-question', 'FAQ & Info', () => openModal('faqModal')],
     ['fa-star', 'Best Seller', () => openBestSeller()],
-    ['fa-id-card', 'Ngopi Loyalty Card', () => openModal('loyaltyModal')],
+    ['fa-id-card', 'Pia Loyalty Card', () => openModal('loyaltyModal')],
     ['fa-location-dot', 'Ganti Outlet Terdekat', () => openModal('outletModal')]
 ];
 function renderSidebar() {
@@ -442,11 +442,11 @@ function openCategoryModal() {
 
 // ---------------------------- MENU ----------------------------
 const CAT_VISUAL = [
-    ['paket', '🎁', '#FFE3D1'], ['non', '🧋', '#F4E4FF'], ['matcha', '🍵', '#E2F5DA'], ['tea', '🍵', '#E2F5DA'],
-    ['fruity', '🍹', '#FFE8E0'], ['refresher', '🍹', '#FFE8E0'], ['blended', '🥤', '#E3EEFF'], ['cloud', '☁️', '#EAF2FF'],
-    ['snack', '🥐', '#FFF0D6'], ['deli', '🥪', '#FFF0D6'], ['korean', '🍜', '#FFE1E1'], ['nasi', '🍛', '#FFF3D6'],
-    ['pasta', '🍝', '#FFE9D6'], ['ayam', '🍗', '#FFEBD1'], ['junior', '🧃', '#FFF5CC'], ['1l', '🫙', '#F1E6DA'],
-    ['', '☕', '#F6E7D7']
+    ['paket', '🎁', '#EFE6D6'], ['non', '🧋', '#ECE6EE'], ['matcha', '🍵', '#E6EDE0'], ['tea', '🍵', '#E6EDE0'],
+    ['fruity', '🍹', '#F2E5DF'], ['refresher', '🍹', '#F2E5DF'], ['blended', '🥤', '#E4E9EE'], ['cloud', '☁️', '#E9EDF0'],
+    ['snack', '🥐', '#F3EBDD'], ['deli', '🥪', '#F3EBDD'], ['korean', '🍜', '#F1E3E1'], ['nasi', '🍛', '#F3ECDF'],
+    ['pasta', '🍝', '#F2E8DC'], ['ayam', '🍗', '#F2E9DA'], ['junior', '🧃', '#F3EEDC'], ['1l', '🫙', '#ECE5DB'],
+    ['', '☕', '#F0E8DC']
 ];
 const catVisual = (cat) => CAT_VISUAL.find(v => String(cat).toLowerCase().includes(v[0]));
 const brandProducts = () => PRODUCTS.filter(p => p.brand === selectedBrand);
@@ -873,13 +873,13 @@ function orderCardHtml(o, withSteps) {
         ${withSteps && o.status !== 'Batal' ? `<div class="flex mt-2">${STEPS.map((s, i) => `<div class="flex-1 text-center"><div class="h-1.5 rounded-full ${i <= idx ? 'bg-crema-500' : 'bg-kopi-200 dark:bg-kopi-800'} mx-0.5"></div><p class="text-[9px] mt-1 font-bold ${i <= idx ? 'text-crema-600' : 'text-kopi-500'}">${s}</p></div>`).join('')}</div>` : ''}
     </div>`;
 }
-const methodLabel = (m) => m === 'Ojol' ? 'Delivery Ojol' : m === 'Tim' ? 'Delivery Tim Ngopi Dulu Yuk!' : m === 'Pickup' ? 'Pickup' : (m || '');
+const methodLabel = (m) => m === 'Ojol' ? 'Delivery Ojol' : m === 'Tim' ? 'Delivery Tim Kopi Pia' : m === 'Pickup' ? 'Pickup' : (m || '');
 async function openOrderHistory() {
     $('orderHistoryList').innerHTML = '<p class="text-center text-xs text-kopi-500 py-6"><i class="fa-solid fa-spinner fa-spin"></i> Memuat...</p>';
     openModal('orderHistoryModal');
     try {
         const list = me ? await API.myOrders() : [];
-        $('orderHistoryList').innerHTML = list.length ? list.map(o => orderCardHtml(o, true)).join('') : '<p class="text-center text-xs text-kopi-500 py-6">Belum ada pesanan. Yuk ngopi dulu! ☕</p>';
+        $('orderHistoryList').innerHTML = list.length ? list.map(o => orderCardHtml(o, true)).join('') : '<p class="text-center text-xs text-kopi-500 py-6">Belum ada pesanan. Beli kopi murah disini aja! ☕</p>';
     } catch (e) { $('orderHistoryList').innerHTML = `<p class="text-center text-xs text-red-500 py-6">${esc(errMsg(e))}</p>`; }
 }
 async function trackOrder() {
@@ -931,10 +931,10 @@ function openShareModal(item) {
     openModal('shareModal');
 }
 function copyShareLink() { copyText($('shareLinkInput').value, 'Link share berhasil disalin!'); }
-function shareText() { return `Yuk daftar di Ngopi Dulu Yuk! & cobain *${shareTargetItem ? shareTargetItem.name : 'Paket Hemat'}*! Ngopi murah diskon s/d 50%, klik link ini buat dapetin promo menarik: ${$('shareLinkInput').value}`; }
+function shareText() { return `Yuk daftar di Kopi Pia & cobain *${shareTargetItem ? shareTargetItem.name : 'Paket Hemat'}*! Ngopi murah diskon s/d 50%, klik link ini buat dapetin promo menarik: ${$('shareLinkInput').value}`; }
 function shareViaWA() { window.open(`https://wa.me/?text=${encodeURIComponent(shareText())}`, '_blank'); }
 function shareNative() {
-    if (navigator.share) navigator.share({ title: 'Ngopi Dulu Yuk!', text: shareText(), url: $('shareLinkInput').value }).catch(() => { });
+    if (navigator.share) navigator.share({ title: 'Kopi Pia', text: shareText(), url: $('shareLinkInput').value }).catch(() => { });
     else copyShareLink();
 }
 function handleShareProof(e) {
@@ -1064,7 +1064,7 @@ function updateCartUI() {
     $('usedPointsLabel').innerText = t.pointDisc.toLocaleString('id-ID');
     $('pointDiscountVal').innerText = '-' + rp(t.pointDisc);
     $('deliveryFeeRow').classList.toggle('hidden', !t.delivery);
-    $('deliveryFeeLabel').innerText = t.method === 'Ojol' ? 'Biaya Delivery Ojol Maks 4 km + Bag:' : 'Biaya Delivery Tim Ngopi Dulu Yuk!:';
+    $('deliveryFeeLabel').innerText = t.method === 'Ojol' ? 'Biaya Delivery Ojol Maks 4 km + Bag:' : 'Biaya Delivery Tim Kopi Pia:';
     $('deliveryFeeVal').innerText = rp(t.delivery);
     $('grandTotal').innerText = rp(t.total);
     $('cashbackRow').classList.toggle('hidden', !(t.cashback > 0 && n));
@@ -1102,7 +1102,7 @@ function toggleUsePoints() { usePoints = !usePoints; updateCartUI(); }
 function onOrderMethodChange() {
     const m = $('orderMethod').value;
     $('deliveryAddressSection').classList.toggle('hidden', m === 'Pickup');
-    $('deliveryInfoText').innerText = m === 'Ojol' ? `Biaya Delivery Ojol (maks 4 km) + Bag Fee ${rp(CONFIG.feeDeliveryOjol)} ditambahkan otomatis.` : `Biaya Delivery Tim Ngopi Dulu Yuk! ${rp(CONFIG.feeDeliveryTim)} (area tertentu) ditambahkan otomatis.`;
+    $('deliveryInfoText').innerText = m === 'Ojol' ? `Biaya Delivery Ojol (maks 4 km) + Bag Fee ${rp(CONFIG.feeDeliveryOjol)} ditambahkan otomatis.` : `Biaya Delivery Tim Kopi Pia ${rp(CONFIG.feeDeliveryTim)} (area tertentu) ditambahkan otomatis.`;
     updateCartUI();
 }
 function fillPickupHours() {
@@ -1135,7 +1135,7 @@ function submitOrderViaWA() {
 }
 
 function buildWAText(r, p) {
-    const methodText = p.method === 'Ojol' ? 'Delivery (Diantar Ojol ke Alamat)' : p.method === 'Tim' ? 'Delivery (Diantar Tim Ngopi Dulu Yuk!)' : 'Pickup (Ambil sendiri di Outlet)';
+    const methodText = p.method === 'Ojol' ? 'Delivery (Diantar Ojol ke Alamat)' : p.method === 'Tim' ? 'Delivery (Diantar Tim Kopi Pia)' : 'Pickup (Ambil sendiri di Outlet)';
     const L = ['*Hai min, aku mau pesan ya* ☕', '', `*KODE ORDER:* ${r.code}`, `*BRAND:* ${p.brand}`, `*NAMA:* ${p.name}`, `*NOMOR HP:* ${p.phone}`, `*OUTLET:* ${r.outlet_name}`, `*METODE:* ${methodText}`];
     if (p.method !== 'Pickup') L.push(`*ALAMAT KIRIM:* ${p.address}`);
     L.push(`*WAKTU PICKUP:* ${p.pickup}`, '', '*RINCIAN PESANAN:*');
@@ -1200,12 +1200,12 @@ function openBestSeller() {
     openModal('bestSellerModal');
 }
 const FAQS = [
-    ['Apa itu Ngopi Dulu Yuk!?', 'Ngopi Dulu Yuk! adalah layanan jasa pemesanan kopi (Kopi Kenangan, Tomoro, Fore) dan makanan ringan dengan harga lebih hemat. Kami membantu kamu memesan tanpa perlu antre lama.'],
+    ['Apa itu Kopi Pia?', 'Kopi Pia adalah layanan jasa pemesanan kopi (Kopi Kenangan, Tomoro, Fore) dan makanan ringan dengan harga lebih hemat. Kami membantu kamu memesan tanpa perlu antre lama.'],
     ['Berapa biaya jasa pemesanan (Fee Jasdor)?', 'Fee Jasdor dimulai dari Rp500/item untuk menu satuan, dan Rp750/paket untuk menu hemat/bundling.'],
     ['Bagaimana cara melakukan pemesanan?', '1. Pilih brand, kota, lalu outlet terdekat.<br>2. Pilih menu dan masukkan ke keranjang.<br>3. Isi data diri dan waktu pickup/delivery.<br>4. Klik "Kirim Format Order ke Admin" via WhatsApp.'],
     ['Metode pembayaran apa saja yang tersedia?', 'Kami menerima pembayaran melalui Scan QRIS (All Payment) yang akan dikirimkan oleh admin melalui WhatsApp setelah pesananmu dikonfirmasi.'],
-    ['Apakah bisa pesan antar (Delivery)?', 'Bisa! Kami menyediakan opsi pengiriman menggunakan kurir instan (Grab/Gojek) atau menggunakan Tim Internal Ngopi Dulu Yuk! (area tertentu).'],
-    ['Apa itu Ngopi Loyalty Card & Poin?', 'Kamu bisa mendapatkan poin dari setiap transaksi (Cashback Level), check-in harian, atau promo. Poin bisa ditukar potongan harga. Poin berlaku maksimal 2 bulan sejak diperoleh.'],
+    ['Apakah bisa pesan antar (Delivery)?', 'Bisa! Kami menyediakan opsi pengiriman menggunakan kurir instan (Grab/Gojek) atau menggunakan Tim Internal Kopi Pia (area tertentu).'],
+    ['Apa itu Pia Loyalty Card & Poin?', 'Kamu bisa mendapatkan poin dari setiap transaksi (Cashback Level), check-in harian, atau promo. Poin bisa ditukar potongan harga. Poin berlaku maksimal 2 bulan sejak diperoleh.'],
     ['Bagaimana cara klaim promo Share Diskon Rp2.000?', 'Klik tombol Share pada menu Paket Bundling, bagikan link ke teman, lalu unggah bukti screenshot share. Diskon berlaku 1x per akun.'],
     ['Bagaimana cara melacak pesanan saya?', 'Klik menu "Lacak Pesanan" di sidebar atau ikon Order di menu bawah, lalu masukkan Nomor HP atau Kode Order kamu.']
 ];
@@ -1336,7 +1336,7 @@ function exportOrders() {
     const blob = new Blob([JSON.stringify(adminOrdersCache, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `pesanan-ngopi-dulu-yuk-${todayStr()}.json`;
+    a.download = `pesanan-kopi-pia-${todayStr()}.json`;
     a.click();
 }
 
@@ -1359,7 +1359,7 @@ async function init() {
     if (CONFIG.waAdmin2) { $('waLink2').href = `https://wa.me/${CONFIG.waAdmin2}`; $('waLink2Text').innerText = CONFIG.waAdmin2Display; }
     else $('waLink2').classList.add('hidden');
     $('sidebarWaLink').href = wa1;
-    $('annChatLink').href = `${wa1}?text=${encodeURIComponent('Halo Admin Ngopi Dulu Yuk!, mau tanya info toko')}`;
+    $('annChatLink').href = `${wa1}?text=${encodeURIComponent('Halo Admin Kopi Pia, mau tanya info toko')}`;
     $('annChannelLink').href = CONFIG.waChannel;
     $('qrisImg').src = CONFIG.qrisImage; $('qrisLink').href = CONFIG.qrisImage; $('qrisDownload').href = CONFIG.qrisImage;
     $('qrisMerchant').innerText = CONFIG.qrisMerchant;
