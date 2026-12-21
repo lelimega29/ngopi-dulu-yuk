@@ -83,5 +83,5 @@ on conflict (id) do update set brand = excluded.brand, city = excluded.city, nam
 
 insert into public.settings (key, value) values
 ('wifi', '{"Kopi Kenangan":["NgopiSantuy#01","KenanganManis","MantanTerindah"],"Tomoro Coffee":["TerimaKasih","TomoroLovers"],"Fore Coffee":["Foreveryone","ForeTheWin"]}'::jsonb),
-('announcement', '{"status":"BUKA","title":"Halo Ngopers! ☕","message":"Toko buka seperti biasa hari ini. Yuk pesan kopi favoritmu lebih hemat, tanpa antri!","schedule":"Senin - Minggu, 08:00 - 21:00","estimation":"Jika stok ready!"}'::jsonb)
+('announcement', '{"status":"BUKA","title":"Halo Sobat Pia! ☕","message":"Toko buka seperti biasa hari ini. Yuk pesan kopi favoritmu lebih hemat, tanpa antri!","schedule":"Senin - Minggu, 08:00 - 21:00","estimation":"Jika stok ready!"}'::jsonb)
 on conflict (key) do update set value = excluded.value;

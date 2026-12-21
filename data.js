@@ -1,5 +1,5 @@
 // =====================================================================
-//  NGOPI DULU YUK! — KONFIGURASI & DATA
+//  KOPI PIA — KONFIGURASI & DATA
 //  Ubah semua isi file ini sesuai usahamu (nomor WA, menu, outlet, dll)
 // =====================================================================
 
@@ -11,8 +11,8 @@ const CONFIG = {
     supabaseUrl: 'https://fefyubkxylvqpfoxfyfg.supabase.co',
     supabaseKey: 'sb_publishable_5qB89lzREyNXmH3FOhA78A_oxzLoNzU',
 
-    brandName: 'Ngopi Dulu Yuk!',
-    tagline: 'Jasa Order Kopi & Delivery',
+    brandName: 'Kopi Pia',
+    tagline: 'Beli kopi murah disini aja',
     // Nomor WhatsApp admin (format internasional tanpa +). GANTI dengan nomormu!
     waAdmin: '6285117787848',
     waAdmin2: '',              // nomor admin kedua (opsional, kosongkan jika tidak ada)
@@ -41,7 +41,7 @@ const CONFIG = {
     // Info operasional (popup pengumuman)
     announcement: {
         status: 'BUKA',
-        title: 'Halo Ngopers! ☕',
+        title: 'Halo Sobat Pia! ☕',
         message: 'Toko buka seperti biasa hari ini. Yuk pesan kopi favoritmu lebih hemat, tanpa antri!',
         schedule: 'Senin - Minggu, 08:00 - 21:00',
         estimation: 'Jika stok ready!'

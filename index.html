@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ngopi Dulu Yuk! - Kopi Murah, Gak Pake Antri</title>
-    <meta name="description" content="Ngopi Dulu Yuk! — jasa order kopi Kopi Kenangan, Tomoro & Fore lebih hemat hingga 50%. Pickup atau delivery." />
+    <title>Kopi Pia — Beli Kopi Murah Disini Aja</title>
+    <meta name="description" content="Kopi Pia — beli kopi murah disini aja. Jasa order kopi Kopi Kenangan, Tomoro & Fore lebih hemat hingga 50%. Pickup atau delivery." />
     <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <meta name="theme-color" content="#1A1714" />
     <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,700;9..144,900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="tailwind.css" />
     <link rel="stylesheet" href="style.css" />
 </head>
@@ -22,10 +23,10 @@
     <header class="sticky top-0 z-40 header-bar text-white">
         <div class="max-w-5xl mx-auto px-3 md:px-5 py-2.5 flex items-center justify-between">
             <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="flex items-center gap-2.5 min-w-0">
-                <img src="logo.svg" alt="Logo Ngopi Dulu Yuk" class="h-9 md:h-11 w-auto shrink-0" />
+                <img src="logo.svg" alt="Logo Kopi Pia" class="h-9 md:h-11 w-auto shrink-0" />
                 <div class="min-w-0">
-                    <h1 class="font-display font-black text-base md:text-xl leading-none truncate">Ngopi Dulu <span class="text-crema-400">Yuk!</span></h1>
-                    <p class="text-[10px] md:text-xs text-kopi-200 font-medium leading-tight">Kopi murah, gak pake antri</p>
+                    <h1 class="font-display font-black text-base md:text-xl leading-none truncate tracking-wide">Kopi <span class="text-crema-400 italic">Pia</span></h1>
+                    <p class="text-[10px] md:text-xs text-kopi-200 font-medium leading-tight tracking-wide">Beli kopi murah disini aja</p>
                 </div>
             </a>
             <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
@@ -62,7 +63,7 @@
             <div class="flex items-center gap-2">
                 <img src="logo.svg" class="h-9" alt="" />
                 <div>
-                    <p class="font-display font-black text-lg leading-none">Ngopi Dulu Yuk!</p>
+                    <p class="font-display font-black text-lg leading-none">Kopi Pia</p>
                     <p class="text-[11px] text-kopi-300">Menu Utama ☕</p>
                 </div>
             </div>
@@ -81,11 +82,11 @@
         <div class="hero">
             <div class="hero-beans"></div>
             <div class="relative z-10 flex-1">
-                <span class="hero-chip"><i class="fa-solid fa-bolt"></i> PROSES SAT-SET, GAK PAKE LAMA</span>
-                <h2 class="font-display font-black text-3xl md:text-5xl leading-[1.05] mt-3">Ngopi Dulu Yuk!<br><span class="text-crema-400">Hemat sampai 50%.</span></h2>
+                <span class="hero-chip"><i class="fa-solid fa-mug-saucer"></i> BELI KOPI MURAH DISINI AJA</span>
+                <h2 class="font-display font-black text-3xl md:text-5xl leading-[1.05] mt-3">Kopi favoritmu,<br><span class="text-crema-400 italic">harga lebih bersahabat.</span></h2>
                 <p class="text-kopi-200 text-sm md:text-base mt-3 max-w-md">Pesan kopi kesukaanmu lebih hemat. Gak perlu antri, gak nunggu lama — tinggal pilih, kirim order, kopi siap diambil atau diantar!</p>
                 <div class="flex flex-wrap gap-2 mt-5">
-                    <button onclick="openModal('aboutModal')" class="hero-btn primary"><i class="fa-solid fa-circle-info"></i> Apa itu Ngopi Dulu Yuk?</button>
+                    <button onclick="openModal('aboutModal')" class="hero-btn primary"><i class="fa-solid fa-circle-info"></i> Apa itu Kopi Pia?</button>
                     <button onclick="openModal('panduanModal')" class="hero-btn"><i class="fa-solid fa-list-check"></i> Cara Order</button>
                     <button onclick="openModal('paymentModal')" class="hero-btn"><i class="fa-solid fa-qrcode"></i> Pembayaran</button>
                 </div>
@@ -160,7 +161,7 @@
                 <span class="opacity-40">|</span>
                 <span><i class="fa-solid fa-store text-crema-400"></i> TERSEDIA DI OUTLET & APLIKASI</span>
             </div>
-            <p class="text-center text-[11px] text-kopi-300 mt-3">© <span id="yearNow"></span> Ngopi Dulu Yuk! — Jasa order kopi independen. Merek yang tercantum milik pemiliknya masing-masing.</p>
+            <p class="text-center text-[11px] text-kopi-300 mt-3">© <span id="yearNow"></span> Kopi Pia — Jasa order kopi independen. Merek yang tercantum milik pemiliknya masing-masing.</p>
         </div>
     </footer>
 
@@ -399,7 +400,7 @@
             <div class="qris-card">
                 <p class="font-black text-xs tracking-wider"><i class="fa-solid fa-qrcode"></i> SCAN QRIS ALL PAYMENT</p>
                 <div class="bg-white rounded-2xl p-3 mt-3"><a id="qrisLink" target="_blank" title="Buka gambar QRIS ukuran penuh"><img id="qrisImg" alt="QRIS Jasdor Pia" class="w-full max-w-[300px] mx-auto rounded-xl" /></a>
-                <a id="qrisDownload" download="QRIS-Ngopi-Dulu-Yuk.jpg" class="inline-flex items-center gap-1.5 mt-2 text-[11px] font-bold text-kopi-700"><i class="fa-solid fa-download"></i> Simpan QRIS</a></div>
+                <a id="qrisDownload" download="QRIS-Kopi-Pia.jpg" class="inline-flex items-center gap-1.5 mt-2 text-[11px] font-bold text-kopi-700"><i class="fa-solid fa-download"></i> Simpan QRIS</a></div>
                 <p id="qrisMerchant" class="font-black mt-3"></p>
                 <p id="qrisNmid" class="text-[11px] opacity-80"></p>
             </div>
@@ -473,7 +474,7 @@
                 <select id="orderMethod" onchange="onOrderMethodChange()" class="field">
                     <option value="Pickup">Pickup (Ambil sendiri di outlet)</option>
                     <option value="Ojol">Delivery (Grab / Gojek)</option>
-                    <option value="Tim">Delivery (Tim Ngopi Dulu Yuk!)</option>
+                    <option value="Tim">Delivery (Tim Kopi Pia)</option>
                 </select>
                 <div id="deliveryAddressSection" class="hidden">
                     <label class="field-label">ALAMAT LENGKAP PENGIRIMAN:</label>
@@ -503,10 +504,10 @@
             <div class="about-head">
                 <button class="modal-x absolute right-3 top-3 !bg-white/10 !text-white" onclick="closeModal('aboutModal')">×</button>
                 <img src="logo.svg" class="w-16 mx-auto" alt="" />
-                <h3 class="font-display font-black text-2xl mt-2">Ngopi Dulu Yuk!</h3>
-                <p class="text-xs text-kopi-200">Jasa Order Kopi & Delivery</p>
+                <h3 class="font-display font-black text-2xl mt-2">Kopi Pia</h3>
+                <p class="text-xs text-kopi-200 tracking-wide">Beli kopi murah disini aja</p>
             </div>
-            <p class="text-sm mt-4"><b>Ngopi Dulu Yuk!</b> adalah jasa pemesanan kopi yang memudahkan kamu mendapatkan kopi favorit dari berbagai brand ternama dengan <b class="text-crema-600 dark:text-crema-300">harga spesial</b>!</p>
+            <p class="text-sm mt-4"><b>Kopi Pia</b> adalah jasa pemesanan kopi yang memudahkan kamu mendapatkan kopi favorit dari berbagai brand ternama dengan <b class="text-crema-600 dark:text-crema-300">harga spesial</b>!</p>
             <p class="text-xs font-black text-kopi-500 mt-4 mb-2">TERSEDIA BRAND PILIHAN:</p>
             <div id="aboutBrandList" class="space-y-2"></div>
             <div class="notice-box mt-4"><i class="fa-solid fa-bolt"></i><p>Proses cepat, tinggal pilih menu, pesan via WhatsApp, dan minuman siap dinikmati!</p></div>
@@ -613,7 +614,7 @@
     <div id="loyaltyModal" class="modal">
         <div class="modal-box max-w-sm">
             <div class="modal-head">
-                <h3>🏆 Ngopi Loyalty Card</h3>
+                <h3>🏆 Pia Loyalty Card</h3>
                 <button class="modal-x" onclick="closeModal('loyaltyModal')">×</button>
             </div>
             <p class="text-xs text-kopi-600 dark:text-kopi-200">Masukkan nomor WhatsApp untuk cek level loyalitas kamu berdasarkan total pesanan.</p>
@@ -692,7 +693,7 @@
                     </div>
                     <div class="grid grid-cols-2 gap-2 mt-3">
                         <div class="bg-white/10 rounded-2xl p-2.5"><p class="text-[10px] text-kopi-200">Level</p><p id="dashLevel" class="font-extrabold text-xs"></p></div>
-                        <div class="bg-white/10 rounded-2xl p-2.5"><p class="text-[10px] text-kopi-200">Ngopi Points</p><p class="font-black text-base"><span id="dashPoints">0</span> <span class="text-[10px] font-bold text-crema-300">pts</span></p></div>
+                        <div class="bg-white/10 rounded-2xl p-2.5"><p class="text-[10px] text-kopi-200">Pia Points</p><p class="font-black text-base"><span id="dashPoints">0</span> <span class="text-[10px] font-bold text-crema-300">pts</span></p></div>
                     </div>
                 </div>
                 <div class="card p-3">
