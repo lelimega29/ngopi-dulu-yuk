@@ -90,6 +90,7 @@
 
 ### 🧵 Threads — percakapan & komunitas
 > 30 postingan siap salin untuk bulan pertama: [`marketing/threads-bulan-1.md`](marketing/threads-bulan-1.md)
+> Storytelling 2× sehari + naskah video motion: [`marketing/konten-storytelling.md`](marketing/konten-storytelling.md)
 
 - **Frekuensi**: 1–3 thread/hari, teks pendek + 1 foto.
 - **Jenis post**:

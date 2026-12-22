@@ -1,0 +1,7 @@
+[
+ {"dur":2.8,"lines":[{"t":"POV","c":"chip"},{"t":"Jam 2 siang.","c":"hook"},{"t":"Mata tinggal <span class='gold it'>5 watt</span> 😵‍💫","c":"big"}]},
+ {"dur":2.8,"lines":[{"t":"Mau beli kopi…","c":"big"},{"t":"tapi outlet jauh,","c":"mid"},{"t":"antre panjang, mager keluar.","c":"mid"}]},
+ {"dur":3.2,"lines":[{"t":"Buka <span class='gold'>kopipia.my.id</span>","c":"big"},{"t":"📍 Outlet terdekat langsung kepilih otomatis","c":"mid"}]},
+ {"dur":3.4,"stagger":0.35,"lines":[{"t":"<b>1</b> Pilih menu favorit","c":"step"},{"t":"<b>2</b> Bayar QRIS","c":"step"},{"t":"<b>3</b> Ambil sendiri / diantar","c":"step"}]},
+ {"dur":3.5,"end":true,"stagger":0.22,"lines":[{"t":"Ngopi tetap jalan,<br><span class='gold it'>dompet tetap aman.</span>","c":"big"},{"t":"Kopi Kenangan · Tomoro · Fore","c":"small"},{"t":"www.kopipia.my.id","c":"btn"}]}
+]

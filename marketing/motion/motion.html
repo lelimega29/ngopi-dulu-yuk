@@ -1,0 +1,63 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Playfair+Display:ital,wght@0,800;0,900;1,700;1,800&display=block" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:540px;height:960px;overflow:hidden;background:#110F0D;font-family:'Plus Jakarta Sans',sans-serif;color:#FAF7F2}
+#bg{position:absolute;inset:0;background:radial-gradient(circle at 80% 10%,#3A2F22 0,#1A1714 45%,#110F0D 100%)}
+#glow{position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(212,179,122,.22),transparent 60%);left:-80px;top:120px}
+.beans{position:absolute;inset:0;opacity:.07;background-image:radial-gradient(ellipse 9px 13px at 50% 50%,#D4B37A 60%,transparent 62%);background-size:64px 64px}
+#stage{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 46px;gap:14px}
+.l{opacity:0;will-change:transform,opacity}
+.hook{font-family:'Playfair Display';font-weight:900;font-size:60px;line-height:1.05}
+.big{font-family:'Playfair Display';font-weight:800;font-size:50px;line-height:1.08}
+.gold{color:#D4B37A}.it{font-style:italic}
+.mid{font-size:30px;font-weight:700;line-height:1.3;color:#F3EBDD}
+.small{font-size:22px;font-weight:600;color:#C9B79C;line-height:1.4}
+.num{font-family:'Playfair Display';font-weight:900;font-size:84px;color:#D4B37A;letter-spacing:-1px}
+.chip{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:3px;color:#D4B37A;border:2px solid rgba(212,179,122,.5);border-radius:999px;padding:9px 18px}
+.step{display:flex;align-items:center;gap:16px;font-size:28px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid rgba(212,179,122,.3);border-radius:22px;padding:16px 20px}
+.step b{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#E8D3A8,#A8823F);color:#110F0D;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.end{align-items:center;text-align:center}
+.end svg{width:230px;height:230px;filter:drop-shadow(0 25px 40px rgba(0,0,0,.6))}
+.btn{display:inline-block;background:linear-gradient(135deg,#E8D3A8,#A8823F);color:#110F0D;font-weight:800;font-size:28px;border-radius:999px;padding:16px 30px}
+#bar{position:absolute;left:46px;right:46px;bottom:70px;height:4px;border-radius:4px;background:rgba(255,255,255,.12)}
+#bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#E8D3A8,#A8823F)}
+#wm{position:absolute;top:58px;left:46px;font-family:'Playfair Display';font-weight:800;font-size:22px}
+#wm i{color:#D4B37A}
+</style></head><body>
+<div id="bg"></div><div class="beans"></div><div id="glow"></div>
+<div id="wm">Kopi <i>Pia</i></div>
+<div id="stage"></div><div id="bar"><i></i></div>
+<script>
+const LOGO = `__LOGO__`;
+const SCENES = __SCENES__;
+const TOTAL = SCENES.reduce((a, s) => a + s.dur, 0);
+const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+let cur = -1;
+function build(i) {
+  const s = SCENES[i], st = document.getElementById('stage');
+  st.className = s.end ? 'end' : '';
+  st.innerHTML = (s.end ? LOGO : '') + s.lines.map(l => `<div class="l ${l.c || 'mid'}" ${l.count ? `data-count="${l.count}"` : ''}>${l.t}</div>`).join('');
+}
+window.renderAt = t => {
+  let acc = 0, i = 0;
+  while (i < SCENES.length - 1 && t >= acc + SCENES[i].dur) { acc += SCENES[i].dur; i++; }
+  if (i !== cur) { build(i); cur = i; }
+  const s = SCENES[i], lt = t - acc, out = s.dur - lt;
+  const els = [...document.querySelectorAll('#stage > *')];
+  els.forEach((el, k) => {
+    const st = (s.stagger ?? 0.28) * k + 0.05;
+    const p = ease((lt - st) / 0.45), q = s.end ? 1 : ease(out / 0.3);
+    el.style.opacity = Math.min(p, q);
+    el.style.transform = `translateY(${(1 - p) * 40 - (1 - q) * 20}px) scale(${0.96 + 0.04 * p})`;
+    if (el.dataset.count) {
+      const v = Math.round(Number(el.dataset.count) * ease((lt - st) / 1.2));
+      el.textContent = 'Rp' + v.toLocaleString('id-ID');
+    }
+  });
+  document.getElementById('glow').style.transform = `translate(${Math.sin(t * .6) * 60}px, ${Math.cos(t * .4) * 80}px)`;
+  document.querySelector('#bar i').style.width = (t / TOTAL * 100) + '%';
+  document.getElementById('wm').style.opacity = s.end ? 0 : 1;
+};
+window.TOTAL = TOTAL;
+</script></body></html>

@@ -1,0 +1,7 @@
+[
+ {"dur":2.8,"lines":[{"t":"GAJI UMR","c":"chip"},{"t":"Gaji pas-pasan,","c":"hook"},{"t":"tapi kopi <span class='gold it'>harus</span> tiap hari ☕","c":"big"}]},
+ {"dur":3.4,"lines":[{"t":"Rp30.000 × 30 hari","c":"mid"},{"t":"Rp0","c":"num","count":900000},{"t":"…sebulan. Cuma buat kopi.","c":"small"}]},
+ {"dur":2.6,"lines":[{"t":"Dompet:","c":"mid"},{"t":"🫠","c":"hook"},{"t":"Aku juga pernah di fase ini.","c":"small"}]},
+ {"dur":3.2,"lines":[{"t":"Sampai aku nemu cara pesan","c":"mid"},{"t":"kopi favorit","c":"big"},{"t":"dengan harga <span class='gold it'>lebih ramah.</span>","c":"big"}]},
+ {"dur":3.5,"end":true,"stagger":0.22,"lines":[{"t":"Kopi <span class='gold it'>Pia</span>","c":"big"},{"t":"Kopi Kenangan · Tomoro · Fore","c":"small"},{"t":"www.kopipia.my.id","c":"btn"},{"t":"Order lewat link di bio ☕","c":"small"}]}
+]
