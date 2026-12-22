@@ -62,6 +62,9 @@ const SB = (CONFIG.supabaseUrl && CONFIG.supabaseKey && window.supabase)
     ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey)
     : null;
 
+// Foto katalog resmi brand (dari server brand) vs foto milik Kopi Pia (upload sendiri)
+const isBrandPhoto = url => /(^https?:\/\/)?([a-z0-9-]+\.)*(kopikenangan\.com|fore\.coffee|tomoro-coffee\.(id|com))\//i.test(url || '');
+const menuImage = p => p.image && (CONFIG.showBrandPhotos !== false || !isBrandPhoto(p.image)) ? p.image : '';
 function mapProduct(r) {
     return {
         id: Number(r.id), brand: r.brand, category: r.category, name: r.name, price: r.price, desc: r.description || '',
@@ -104,6 +107,7 @@ const SupaAPI = {
         (s.data || []).forEach(row => {
             if (row.key === 'wifi') Object.assign(BRAND_WIFI, row.value);
             if (row.key === 'announcement') Object.assign(CONFIG.announcement, row.value);
+            if (row.key === 'photos' && row.value && 'brandCatalog' in row.value) CONFIG.showBrandPhotos = !!row.value.brandCatalog;
         });
     },
     async register(name, phone, pin, ref) {
@@ -162,6 +166,9 @@ const SupaAPI = {
     async adminSetStock(id, available) {
         const { error } = await SB.from('products').update({ available }).eq('id', id); if (error) throw error;
     },
+    async adminSetBrandPhotos(on) {
+        const { error } = await SB.from('settings').upsert({ key: 'photos', value: { brandCatalog: on } }); if (error) throw error;
+    },
     async adminSetPrices(list) {
         const res = await Promise.all(list.map(x => SB.from('products').update({ price: x.price }).eq('id', x.id)));
         const bad = res.find(r => r.error); if (bad) throw bad.error;
@@ -206,6 +213,7 @@ const LocalAPI = {
     },
     async loadCatalog() {
         const stock = store.get('stock', {}), prices = store.get('prices', {}), ed = store.get('menuEdits', { up: {}, del: [] });
+        CONFIG.showBrandPhotos = store.get('brand_photos', true);
         PRODUCTS = PRODUCTS.filter(p => !ed.del.includes(p.id) && !(p.id in ed.up)).concat(Object.values(ed.up));
         PRODUCTS.forEach(p => { if (p.id in stock) p.available = stock[p.id]; if (p.id in prices) p.price = prices[p.id]; });
     },
@@ -334,6 +342,7 @@ const LocalAPI = {
         store.set('orders', orders);
     },
     async adminSetStock(id, available) { const s = store.get('stock', {}); s[id] = available; store.set('stock', s); },
+    async adminSetBrandPhotos(on) { store.set('brand_photos', on); },
     async adminSetPrices(list) { const s = store.get('prices', {}); list.forEach(x => s[x.id] = x.price); store.set('prices', s); }
 };
 
@@ -535,7 +544,7 @@ function renderMenu() {
         <div class="menu-card menu-animate ${ok ? '' : 'out-of-stock'}" style="animation-delay:${Math.min(i, 12) * 30}ms" onclick="${ok ? `openItemDetail(${p.id})` : `showOutOfStock(${p.id})`}">
             <div>
                 <div class="menu-thumb" style="background:${v[2]}">
-                    ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${v[1]}'))">` : v[1]}
+                    ${menuImage(p) ? `<img src="${esc(menuImage(p))}" alt="${esc(p.name)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${v[1]}'))">` : v[1]}
                     <span class="cat-tag">${esc(p.category)}</span>
                     ${!ok ? '<span class="oos-badge">HABIS</span>' : ''}
                     ${p.bestSeller && ok ? '<span class="bs-badge">⭐ BEST</span>' : ''}
@@ -1527,14 +1536,17 @@ let menuEditImage = null;   // { blob, url } foto baru yang belum di-upload
 function renderAdminMenu() {
     const brand = $('adminMenuBrand').value || selectedBrand;
     const kw = ($('adminMenuSearch').value || '').toLowerCase().trim();
-    const list = PRODUCTS.filter(p => p.brand === brand && (!kw || p.name.toLowerCase().includes(kw) || p.category.toLowerCase().includes(kw)));
-    $('adminMenuInfo').innerText = `${list.length} menu · ${list.filter(p => !p.image).length} tanpa foto`;
+    const own = $('adminMenuOwnOnly').checked;
+    const list = PRODUCTS.filter(p => p.brand === brand && (!own || !p.image || isBrandPhoto(p.image)) && (!kw || p.name.toLowerCase().includes(kw) || p.category.toLowerCase().includes(kw)));
+    const all = PRODUCTS.filter(p => p.brand === brand);
+    $('adminMenuInfo').innerText = `${list.length} menu · ${all.filter(p => p.image && !isBrandPhoto(p.image)).length} foto sendiri · ${all.filter(p => isBrandPhoto(p.image)).length} foto katalog brand · ${all.filter(p => !p.image).length} tanpa foto`;
+    $('adminBrandPhotos').checked = CONFIG.showBrandPhotos !== false;
     $('adminMenuList').innerHTML = list.length ? list.map(p => `
         <div class="price-row">
             <div class="price-thumb">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : catVisual(p.category)[1]}</div>
             <div class="min-w-0 flex-1">
                 <p class="text-xs font-bold truncate">${esc(p.name)}${p.available === false ? ' <span class="text-red-400">(habis)</span>' : ''}</p>
-                <p class="text-[10px] text-kopi-300">${esc(p.category)} · ${rp(p.price)}</p>
+                <p class="text-[10px] text-kopi-300">${esc(p.category)} · ${rp(p.price)}${isBrandPhoto(p.image) ? ' · <span class="text-amber-300">foto katalog brand</span>' : p.image ? ' · <span class="text-emerald-400">foto sendiri</span>' : ''}</p>
             </div>
             <button onclick="openMenuEditor(${p.id})" class="admin-btn shrink-0"><i class="fa-solid fa-pen"></i> Ubah</button>
         </div>`).join('') : '<p class="text-center text-xs text-kopi-300 py-4">Belum ada menu.</p>';
@@ -1557,6 +1569,13 @@ function openMenuEditor(id) {
     $('menuEditor').classList.remove('hidden');
     $('menuEditor').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+async function toggleBrandPhotos(el) {
+    const on = el.checked;
+    if (!on && !confirm('Sembunyikan semua foto katalog brand dari web?\n\nMenu tanpa foto sendiri akan memakai ikon. Bisa diaktifkan lagi kapan saja.')) { el.checked = true; return; }
+    try { await API.adminSetBrandPhotos(on); CONFIG.showBrandPhotos = on; renderMenu(); renderAdminMenu(); showToast(on ? 'Foto katalog brand ditampilkan' : 'Foto katalog brand disembunyikan'); }
+    catch (e) { el.checked = !on; showToast(errMsg(e)); }
+}
+function clearMenuPhoto() { menuEditImage = null; $('menuEdFile').value = ''; $('menuEdImageUrl').value = ''; menuEdPreview(); }
 function closeMenuEditor() { $('menuEditor').classList.add('hidden'); menuEditImage = null; }
 function menuEdPreview() {
     const url = menuEditImage ? menuEditImage.url : $('menuEdImageUrl').value.trim();

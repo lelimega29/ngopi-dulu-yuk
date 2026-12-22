@@ -548,3 +548,4 @@ select.field { cursor: pointer; }
 .dist-badge { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #F3EBDD; color: #85662F; white-space: nowrap; flex-shrink: 0; }
 .dark .dist-badge { background: #2E2618; color: #E8D3A8; }
 .dist-badge i { font-size: 8px; }
+.brand-photo-box { background: var(--roast); border: 1px dashed rgba(212, 179, 122, .45); border-radius: 14px; padding: 10px 12px; }
