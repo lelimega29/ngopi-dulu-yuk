@@ -2,5 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /?admin=1
 
-# Ganti alamat di bawah dengan domain kamu setelah domain terpasang (lihat DEPLOY.md)
-Sitemap: https://ngopi-dulu-yuk.vercel.app/sitemap.xml
+Sitemap: https://kopipia.my.id/sitemap.xml
