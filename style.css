@@ -504,3 +504,14 @@ select.field { cursor: pointer; }
 .dark .legal a, .dark .consent a { color: #D4B37A; }
 .dark .legal-toc a { color: #E4D8C6; }
 .dark .legal-note { background: #26211B; border-color: #4A3D2B; color: #E8D3A8; }
+
+/* Admin: tabel harga menu */
+.price-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: var(--roast); border: 1px solid transparent; }
+.price-row.dirty { border-color: #D4B37A; background: #2E2618; }
+.price-thumb { width: 40px; height: 40px; border-radius: 10px; background: #F1EBE1; display: flex; align-items: center; justify-content: center; font-size: 20px; overflow: hidden; flex-shrink: 0; }
+.price-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.price-input-wrap { display: inline-flex; align-items: center; gap: 4px; background: var(--espresso); border: 1px solid var(--mocha); border-radius: 10px; padding: 0 8px; }
+.price-input-wrap span { font-size: 10px; color: #C9B79C; font-weight: 800; }
+.price-input { width: 76px; background: transparent; color: #fff; font-weight: 800; font-size: 13px; padding: 6px 0; outline: none; text-align: right; }
+.price-input-wrap:focus-within { border-color: #D4B37A; }
+#adminPriceSaveBtn:disabled { opacity: .45; cursor: not-allowed; }
