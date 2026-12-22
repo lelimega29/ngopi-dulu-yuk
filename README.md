@@ -43,7 +43,10 @@ Jalankan isi `supabase/import-outlets-indonesia.sql` di SQL Editor → **Run** (
 Berisi **1.416 outlet Kopi Kenangan** dan **417 outlet Fore Coffee** dari situs resmi masing-masing brand,
 lengkap dengan kota, alamat, dan jam buka. Outlet yang sudah ada diperbarui; kolom `premium` (Outlet Mahal)
 yang sudah kamu atur tidak diubah. Versi CSV: `data-outlet/outlets-indonesia.csv`.
-Tomoro Coffee belum termasuk (situs resminya tidak memuat daftar outlet), jadi tambahkan manual di tabel `outlets` (ID 200001+).
+Untuk **Tomoro Coffee** (situs resminya tidak memuat daftar outlet), jalankan `supabase/import-outlets-tomoro.sql`:
+153 outlet dari [Overture Maps](https://overturemaps.org) (memuat data © kontributor OpenStreetMap, ODbL). Ini data
+komunitas, jadi belum semua outlet Tomoro tercakup dan jam buka kosong. Lengkapi atau tambah manual di tabel `outlets` (ID 200001+).
+File ini juga menghapus 5 outlet contoh Tomoro.
 
 ### Import daftar outlet asli (CSV)
 File di folder `data-outlet/` (mis. `outlets-jakarta.csv`) sudah sesuai kolom tabel `outlets`.
