@@ -185,7 +185,7 @@
                 <span class="opacity-40">|</span>
                 <span><i class="fa-solid fa-store text-crema-400"></i> TERSEDIA DI OUTLET & APLIKASI</span>
             </div>
-            <p class="text-center text-[11px] text-kopi-300 mt-3">© <span id="yearNow"></span> Kopi Pia — Jasa order kopi independen. Merek yang tercantum milik pemiliknya masing-masing.</p>
+            <p class="text-center text-[11px] text-kopi-300 mt-3">© <span id="yearNow"></span> Kopi Pia — Jasa order kopi independen, bukan afiliasi resmi brand mana pun. Merek, nama produk, dan foto katalog milik pemiliknya masing-masing; foto produk hanya ilustrasi.</p>
             <p class="text-center text-[11px] text-kopi-200 mt-2 legal-links"><a href="syarat-ketentuan.html">Syarat &amp; Ketentuan</a> · <a href="kebijakan-privasi.html">Kebijakan Privasi</a></p>
         </div>
     </footer>
@@ -942,6 +942,12 @@
                         </div>
                     </div>
                     <p class="text-[11px] text-kopi-300 mb-2">Tambah menu baru, ubah nama/kategori/foto, atau hapus menu. Foto otomatis dikecilkan sebelum di-upload.</p>
+                    <div class="brand-photo-box mb-3">
+                        <label class="flex items-start gap-2 cursor-pointer">
+                            <input type="checkbox" id="adminBrandPhotos" onchange="toggleBrandPhotos(this)" class="mt-0.5">
+                            <span><b class="text-xs">Tampilkan foto katalog brand</b><br><span class="text-[10px] text-kopi-300">Foto resmi Kopi Kenangan/Fore. Jika brand meminta foto dihapus, matikan ini: semua foto katalog langsung hilang dari web (foto upload sendiri tetap tampil).</span></span>
+                        </label>
+                    </div>
                     <div id="menuEditor" class="hidden menu-editor">
                         <input type="hidden" id="menuEdId"><input type="hidden" id="menuEdBrand">
                         <div class="flex justify-between items-center mb-3"><h4 id="menuEdTitle" class="font-black text-sm">Ubah Menu</h4><button onclick="closeMenuEditor()" class="admin-btn !px-2.5" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></div>
@@ -950,6 +956,7 @@
                             <div class="flex-1 min-w-0 space-y-2">
                                 <label class="admin-btn inline-flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-camera"></i> Pilih foto<input type="file" id="menuEdFile" accept="image/*" class="hidden" onchange="onMenuEdFile(this)"></label>
                                 <input id="menuEdImageUrl" oninput="menuEditImage=null; menuEdPreview()" placeholder="...atau tempel link foto (https://...)" class="ed-input">
+                                <button type="button" onclick="clearMenuPhoto()" class="text-[10px] font-bold text-red-400"><i class="fa-solid fa-trash"></i> Hapus foto (pakai ikon)</button>
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-2 mb-2">
@@ -968,7 +975,10 @@
                             <button id="menuEdSave" onclick="saveMenuEditor()" class="btn-primary flex-1"><i class="fa-solid fa-floppy-disk"></i> Simpan Menu</button>
                         </div>
                     </div>
-                    <input id="adminMenuSearch" oninput="renderAdminMenu()" placeholder="Cari menu atau kategori..." class="admin-input !text-left !py-2.5 mb-1 text-xs">
+                    <div class="flex gap-2 items-center mb-1">
+                        <input id="adminMenuSearch" oninput="renderAdminMenu()" placeholder="Cari menu atau kategori..." class="admin-input !text-left !py-2.5 text-xs flex-1">
+                        <label class="flex items-center gap-1 text-[11px] font-bold whitespace-nowrap cursor-pointer"><input type="checkbox" id="adminMenuOwnOnly" onchange="renderAdminMenu()"> Belum foto sendiri</label>
+                    </div>
                     <p id="adminMenuInfo" class="text-[10px] text-kopi-300 mb-2"></p>
                     <div id="adminMenuList" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-1"></div>
                 </div>

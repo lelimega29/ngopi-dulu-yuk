@@ -22,6 +22,11 @@
   Tulis di bio: *"Jasa order kopi · bukan afiliasi resmi brand"*.
 - **Jangan pakai logo brand** di feed/thumbnail dan **jangan menyalin foto/video promosi resmi** brand.
   Pakai **foto & video produk yang kamu beli sendiri** (lebih autentik dan aman hak cipta).
+- **Foto gratis tanpa beli menu**: setiap mengambil pesanan pelanggan di outlet, foto/video dulu sebelum diserahkan
+  (cup di tangan, latar outlet, 5 detik). Dalam beberapa minggu stok foto & video asli akan banyak.
+  Upload foto terbaik ke web lewat Admin Panel → Kelola Menu (filter **Belum foto sendiri**).
+- Di **web**, foto katalog brand masih ditampilkan sebagai ilustrasi dengan keterangan di footer & S&K.
+  Jika ada permintaan dari brand, matikan **Tampilkan foto katalog brand** di Admin Panel → Kelola Menu.
 - Menyebut nama brand untuk menjelaskan menu ("Kopi Kenangan Mantan via Kopi Pia") boleh secara wajar,
   tapi jangan dibuat seolah-olah promo resmi brand.
 
