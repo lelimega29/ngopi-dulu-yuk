@@ -62,8 +62,8 @@ const BRANDS = [
 ];
 
 const BRAND_CATEGORIES = {
-    'Kopi Kenangan': ['Semua', 'Paket Hemat', 'Kopi', 'Non-Kopi', 'Snack', 'Korean Food', 'Nasi', 'Pasta', 'Ayam Goreng'],
-    'Fore Coffee': ['Semua', 'Americano Series', 'Coffee', 'Non Coffee', 'Fore Signature', 'Fore Deli', 'Fore Junior', 'Ice Blended', 'Refresher', 'Tea', 'Foreveryone 1L'],
+    'Kopi Kenangan': ['Semua', 'Paket Hemat', 'Kopi', 'Non-Kopi', 'Frappe', 'Toast', 'Makanan', 'Manual Brew', 'Snack', 'Korean Food', 'Nasi', 'Pasta', 'Ayam Goreng'],
+    'Fore Coffee': ['Semua', 'Favorite Choice', 'Fore Signature', 'Coffee', 'Americano Series', 'Coffee of The Day', 'Non Coffee', 'Tea', 'Refresher', 'Ice Blended', 'Fore Junior', 'Fore Deli', 'Foreveryone 1L'],
     'Tomoro Coffee': ['Semua', 'Tomoro Signature', 'Classic Coffee', 'Fruity Series', 'Cloud Series', 'Non Coffee', 'Matcha Series']
 };
 

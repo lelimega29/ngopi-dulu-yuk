@@ -1,0 +1,12 @@
+# File yang TIDAK ikut di-deploy (tidak bisa dibuka publik di website)
+README.md
+ROADMAP.md
+DEPLOY.md
+supabase/
+data-outlet/
+contoh-outlets.csv
+tailwind.config.js
+tailwind.src.css
+*.zip
+preview/
+node_modules/

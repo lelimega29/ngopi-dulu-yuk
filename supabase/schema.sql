@@ -35,6 +35,7 @@ create table if not exists public.outlets (
 );
 
 alter table public.outlets add column if not exists city text;
+alter table public.products add column if not exists normal_price integer;   -- harga resmi brand (patokan di Admin → Harga Menu)
 create index if not exists outlets_brand_city_idx on public.outlets (brand, city);
 
 create table if not exists public.settings (

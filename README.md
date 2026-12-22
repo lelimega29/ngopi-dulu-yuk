@@ -1,6 +1,6 @@
 # Kopi Pia — Web Jasa Order Kopi
 
-*Beli kopi murah disini aja.* Roadmap bisnis: lihat [`ROADMAP.md`](ROADMAP.md).
+*Beli kopi murah disini aja.* Roadmap bisnis: [`ROADMAP.md`](ROADMAP.md) · Deploy & domain sendiri: [`DEPLOY.md`](DEPLOY.md)
 
 Situs statis (HTML + CSS + JS) yang terhubung ke **Supabase** untuk menu, outlet, akun, poin,
 pesanan, dan admin. Tanpa Supabase, situs tetap jalan dalam mode lokal (data di browser saja).
@@ -37,6 +37,14 @@ pesanan, dan admin. Tanpa Supabase, situs tetap jalan dalam mode lokal (data di 
 ### Update: pilihan outlet dari daftar
 Jika database dibuat sebelum update ini, jalankan **sekali** isi `supabase/update-outlet-list.sql`
 di SQL Editor (aman, tidak menghapus data). File ini menambah kolom `city` ke tabel `outlets`.
+
+### Menu resmi + harga jual sendiri
+Jalankan `supabase/import-menu-resmi.sql` di SQL Editor → **Run**: memasukkan **77 menu Kopi Kenangan** dan
+**79 menu Fore Coffee** lengkap dengan foto dan harga resmi (dari situs resmi brand), serta menghapus menu contoh
+satuan (Paket Hemat & menu Tomoro tetap). Lalu buka **Admin Panel → Harga Menu**: isi harga jual Kopi Pia per menu
+(atau pakai *Isi cepat: resmi − X%*), klik **Simpan**. Tombol **CSV** mengunduh tabel harga untuk dicek di Excel.
+Aman dijalankan ulang: harga jual, stok, dan best seller yang sudah kamu atur tidak ditimpa.
+Foto menu ditampilkan langsung dari server brand; jika suatu foto gagal dimuat, kartu menu menampilkan ikon.
 
 ### Import outlet seluruh Indonesia (disarankan)
 Jalankan isi `supabase/import-outlets-indonesia.sql` di SQL Editor → **Run** (aman dijalankan ulang).

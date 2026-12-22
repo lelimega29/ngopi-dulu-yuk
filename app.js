@@ -62,7 +62,7 @@ const SB = (CONFIG.supabaseUrl && CONFIG.supabaseKey && window.supabase)
 function mapProduct(r) {
     return {
         id: Number(r.id), brand: r.brand, category: r.category, name: r.name, price: r.price, desc: r.description || '',
-        bundle: r.bundle || null, shareable: r.shareable, bestSeller: r.best_seller, available: r.available, image: r.image_url || ''
+        bundle: r.bundle || null, shareable: r.shareable, bestSeller: r.best_seller, available: r.available, image: r.image_url || '', normalPrice: r.normal_price || null
     };
 }
 
@@ -155,6 +155,10 @@ const SupaAPI = {
     },
     async adminSetStock(id, available) {
         const { error } = await SB.from('products').update({ available }).eq('id', id); if (error) throw error;
+    },
+    async adminSetPrices(list) {
+        const res = await Promise.all(list.map(x => SB.from('products').update({ price: x.price }).eq('id', x.id)));
+        const bad = res.find(r => r.error); if (bad) throw bad.error;
     }
 };
 
@@ -164,8 +168,8 @@ const LocalAPI = {
     orders() { return store.get('orders', []); },
     async loadOutlets(brand) { return (OUTLETS[brand] || []).map(o => ({ ...o, brand, city: o.city || 'Lainnya', premium: !!o.premium })); },
     async loadCatalog() {
-        const stock = store.get('stock', {});
-        PRODUCTS.forEach(p => { if (p.id in stock) p.available = stock[p.id]; });
+        const stock = store.get('stock', {}), prices = store.get('prices', {});
+        PRODUCTS.forEach(p => { if (p.id in stock) p.available = stock[p.id]; if (p.id in prices) p.price = prices[p.id]; });
     },
     lots(a) { const lim = new Date(); lim.setMonth(lim.getMonth() - CONFIG.pointExpiryMonths); return (a.points || []).filter(p => new Date(p.at) > lim && p.remaining > 0); },
     addPoints(a, amount, note) {
@@ -278,7 +282,8 @@ const LocalAPI = {
         if (status === 'Batal' && !o.points_refunded && o.point_disc > 0 && o.account_phone) { this.mutate(o.account_phone, a => this.addPoints(a, o.point_disc, `Pengembalian poin order batal ${o.code}`)); o.points_refunded = true; }
         store.set('orders', orders);
     },
-    async adminSetStock(id, available) { const s = store.get('stock', {}); s[id] = available; store.set('stock', s); }
+    async adminSetStock(id, available) { const s = store.get('stock', {}); s[id] = available; store.set('stock', s); },
+    async adminSetPrices(list) { const s = store.get('prices', {}); list.forEach(x => s[x.id] = x.price); store.set('prices', s); }
 };
 
 const API = SB ? SupaAPI : LocalAPI;
@@ -410,7 +415,10 @@ function categoryIcon(cat) {
     if (n.includes('pasta') || n.includes('korean')) return 'fa-solid fa-bowl-food';
     if (n.includes('nasi')) return 'fa-solid fa-bowl-rice';
     if (n.includes('ayam')) return 'fa-solid fa-drumstick-bite';
-    if (n.includes('blended')) return 'fa-solid fa-snowflake';
+    if (n.includes('blended') || n.includes('frappe')) return 'fa-solid fa-snowflake';
+    if (n.includes('makanan') || n.includes('toast')) return 'fa-solid fa-burger';
+    if (n.includes('brew')) return 'fa-solid fa-filter';
+    if (n.includes('favorite')) return 'fa-solid fa-heart';
     if (n.includes('junior')) return 'fa-solid fa-child';
     if (n.includes('signature')) return 'fa-solid fa-star';
     if (n.includes('refresher') || n.includes('fruity')) return 'fa-solid fa-lemon';
@@ -419,8 +427,9 @@ function categoryIcon(cat) {
     return 'fa-solid fa-tag';
 }
 function brandCategories() {
-    const base = BRAND_CATEGORIES[selectedBrand] || ['Semua'];
-    const extra = [...new Set(brandProducts().map(p => p.category))].filter(c => !base.includes(c));
+    const present = new Set(brandProducts().map(p => p.category));
+    const base = (BRAND_CATEGORIES[selectedBrand] || ['Semua']).filter(c => c === 'Semua' || present.has(c));
+    const extra = [...present].filter(c => !base.includes(c));
     return [...base, ...extra];
 }
 function renderCategories() {
@@ -446,7 +455,7 @@ function openCategoryModal() {
 const CAT_VISUAL = [
     ['paket', '🎁', '#EFE6D6'], ['non', '🧋', '#ECE6EE'], ['matcha', '🍵', '#E6EDE0'], ['tea', '🍵', '#E6EDE0'],
     ['fruity', '🍹', '#F2E5DF'], ['refresher', '🍹', '#F2E5DF'], ['blended', '🥤', '#E4E9EE'], ['cloud', '☁️', '#E9EDF0'],
-    ['snack', '🥐', '#F3EBDD'], ['deli', '🥪', '#F3EBDD'], ['korean', '🍜', '#F1E3E1'], ['nasi', '🍛', '#F3ECDF'],
+    ['snack', '🥐', '#F3EBDD'], ['deli', '🥪', '#F3EBDD'], ['makanan', '🥪', '#F3EBDD'], ['toast', '🥪', '#F3EBDD'], ['frappe', '🥤', '#E4E9EE'], ['korean', '🍜', '#F1E3E1'], ['nasi', '🍛', '#F3ECDF'],
     ['pasta', '🍝', '#F2E8DC'], ['ayam', '🍗', '#F2E9DA'], ['junior', '🧃', '#F3EEDC'], ['1l', '🫙', '#ECE5DB'],
     ['', '☕', '#F0E8DC']
 ];
@@ -495,7 +504,7 @@ function showOutOfStock(id) {
 }
 
 // ---------------------------- ITEM DETAIL ----------------------------
-const FOOD_CATS = ['Snack', 'Nasi', 'Korean Food', 'Pasta', 'Ayam Goreng', 'Fore Deli', 'Foreveryone 1L'];
+const FOOD_CATS = ['Snack', 'Nasi', 'Korean Food', 'Pasta', 'Ayam Goreng', 'Makanan', 'Toast', 'Fore Deli', 'Foreveryone 1L'];
 function getOptions(p) {
     const o = { size: true, temp: true, ice: true, sugar: true };
     if (FOOD_CATS.includes(p.category)) { o.size = o.temp = o.ice = o.sugar = false; }
@@ -1284,6 +1293,8 @@ function showAdminDashboard() {
     $('adminStockBrand').innerHTML = BRANDS.map(b => `<option ${b.name === selectedBrand ? 'selected' : ''}>${b.name}</option>`).join('');
     renderAdmin();
     renderAdminStock();
+    $('adminPriceBrand').innerHTML = BRANDS.map(b => `<option ${b.name === selectedBrand ? 'selected' : ''}>${b.name}</option>`).join('');
+    renderAdminPrices();
 }
 let adminOrdersCache = [];
 async function renderAdmin() {
@@ -1325,6 +1336,72 @@ function renderAdminStock() {
             <span class="flex-1 text-xs font-bold">${esc(p.name)} <span class="text-kopi-300 font-normal">· ${esc(p.category)}</span></span>
             <span class="text-[10px] font-black ${isAvailable(p) ? 'text-emerald-400' : 'text-red-400'}">${isAvailable(p) ? 'READY' : 'HABIS'}</span>
         </label>`).join('');
+}
+// ---------- Harga Menu (admin isi harga jual sendiri) ----------
+const roundTo = (n, step) => Math.max(step, Math.round(n / step) * step);
+function renderAdminPrices() {
+    const brand = $('adminPriceBrand').value || selectedBrand;
+    const kw = ($('adminPriceSearch').value || '').toLowerCase().trim();
+    const list = PRODUCTS.filter(p => p.brand === brand && (!kw || p.name.toLowerCase().includes(kw) || p.category.toLowerCase().includes(kw)));
+    const unset = PRODUCTS.filter(p => p.brand === brand && p.normalPrice && p.price === p.normalPrice).length;
+    $('adminPriceInfo').innerText = `${list.length} menu · ${unset} masih sama dengan harga resmi`;
+    $('adminPriceList').innerHTML = list.length ? list.map(p => `
+        <div class="price-row" data-id="${p.id}">
+            <div class="price-thumb">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${catVisual(p.category)[1]}'))">` : catVisual(p.category)[1]}</div>
+            <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold truncate">${esc(p.name)}</p>
+                <p class="text-[10px] text-kopi-300">${esc(p.category)} · Resmi: <b>${p.normalPrice ? rp(p.normalPrice) : '-'}</b></p>
+            </div>
+            <div class="text-right shrink-0">
+                <div class="price-input-wrap"><span>Rp</span><input type="number" inputmode="numeric" min="0" step="500" value="${p.price}" data-orig="${p.price}" data-normal="${p.normalPrice || ''}" oninput="onPriceInput(this)" class="price-input"></div>
+                <p class="price-save-hint text-[10px] mt-0.5">${priceHint(p.price, p.normalPrice)}</p>
+            </div>
+        </div>`).join('') : '<p class="text-center text-xs text-kopi-300 py-4">Tidak ada menu.</p>';
+    updatePriceDirty();
+}
+function priceHint(price, normal) {
+    if (!normal) return '';
+    if (price === normal) return '<span class="text-amber-300">= harga resmi</span>';
+    const pct = Math.round((1 - price / normal) * 100);
+    return pct > 0 ? `<span class="text-emerald-400">hemat ${pct}%</span>` : `<span class="text-red-400">+${-pct}% dari resmi</span>`;
+}
+function onPriceInput(el) {
+    const v = Math.max(0, parseInt(el.value || '0', 10));
+    el.closest('.price-row').classList.toggle('dirty', String(v) !== el.dataset.orig);
+    el.closest('.price-row').querySelector('.price-save-hint').innerHTML = priceHint(v, Number(el.dataset.normal) || null);
+    updatePriceDirty();
+}
+function updatePriceDirty() {
+    const n = document.querySelectorAll('#adminPriceList .price-row.dirty').length;
+    $('adminPriceSaveBtn').disabled = !n;
+    $('adminPriceSaveBtn').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Simpan ${n ? n + ' perubahan' : ''}`;
+}
+function applyPriceDiscount() {
+    const pct = Math.min(90, Math.max(0, Number($('adminPricePct').value) || 0));
+    const step = Number($('adminPriceRound').value) || 500;
+    let n = 0;
+    document.querySelectorAll('#adminPriceList .price-input').forEach(el => {
+        const normal = Number(el.dataset.normal); if (!normal) return;
+        el.value = roundTo(normal * (1 - pct / 100), step); onPriceInput(el); n++;
+    });
+    showToast(n ? `${n} harga diisi (resmi −${pct}%). Cek lalu klik Simpan.` : 'Tidak ada menu dengan harga resmi');
+}
+async function saveAdminPrices() {
+    const changes = [...document.querySelectorAll('#adminPriceList .price-row.dirty')].map(r => ({ id: Number(r.dataset.id), price: Math.max(0, parseInt(r.querySelector('.price-input').value || '0', 10)) }));
+    if (!changes.length) return;
+    const btn = $('adminPriceSaveBtn'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+    try {
+        await API.adminSetPrices(changes);
+        changes.forEach(c => { const p = productById(c.id); if (p) p.price = c.price; });
+        renderAdminPrices(); renderMenu(); showToast(`${changes.length} harga tersimpan`);
+    } catch (e) { showToast(errMsg(e)); updatePriceDirty(); }
+}
+function downloadPriceCsv() {
+    const brand = $('adminPriceBrand').value || selectedBrand;
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [['id', 'brand', 'kategori', 'nama', 'harga_resmi', 'harga_jual']].concat(PRODUCTS.filter(p => p.brand === brand).map(p => [p.id, p.brand, p.category, p.name, p.normalPrice || '', p.price]));
+    const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `harga-${brand.toLowerCase().replace(/\s+/g, '-')}.csv`; a.click();
 }
 async function setStock(id, available) {
     try { await API.adminSetStock(id, available); productById(id).available = available; renderAdminStock(); renderMenu(); showToast('Stok diperbarui'); }
