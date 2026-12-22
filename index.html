@@ -2,11 +2,18 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Kopi Pia — Beli Kopi Murah Disini Aja</title>
     <meta name="description" content="Kopi Pia — beli kopi murah disini aja. Jasa order kopi Kopi Kenangan, Tomoro & Fore lebih hemat hingga 50%. Pickup atau delivery." />
     <link rel="icon" type="image/svg+xml" href="logo.svg" />
     <meta name="theme-color" content="#1A1714" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Kopi Pia" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&display=swap" rel="stylesheet" />
@@ -501,6 +508,29 @@
     </div>
 
     <!-- Tentang -->
+    <!-- Install aplikasi (PWA) -->
+    <div id="installBanner" class="install-banner hidden">
+        <img src="icons/icon-192.png" alt="" class="w-11 h-11 rounded-xl shrink-0">
+        <div class="min-w-0 flex-1">
+            <p class="font-extrabold text-sm leading-tight">Pasang aplikasi Kopi Pia</p>
+            <p class="text-[11px] text-kopi-200 leading-tight">Order lebih cepat langsung dari layar utama HP.</p>
+        </div>
+        <button onclick="installApp()" class="install-btn">Install</button>
+        <button onclick="dismissInstall()" class="text-kopi-300 text-lg px-1" aria-label="Tutup">×</button>
+    </div>
+    <div id="installModal" class="modal">
+        <div class="modal-box">
+            <button class="modal-x absolute right-3 top-3" onclick="closeModal('installModal')">×</button>
+            <div class="text-center">
+                <img src="icons/apple-touch-icon.png" class="w-16 h-16 rounded-2xl mx-auto shadow-lg" alt="">
+                <h3 class="font-display font-black text-xl mt-3">Install Aplikasi Kopi Pia</h3>
+                <p class="text-xs text-kopi-500 dark:text-kopi-300 mt-1">Gratis, tanpa Play Store / App Store, ukurannya sangat kecil.</p>
+            </div>
+            <div id="installSteps" class="install-steps mt-4"></div>
+            <button onclick="closeModal('installModal')" class="btn-primary w-full mt-4">Mengerti</button>
+        </div>
+    </div>
+
     <div id="aboutModal" class="modal">
         <div class="modal-box">
             <div class="about-head">

@@ -379,7 +379,8 @@ const SIDEBAR_ITEMS = [
     ['fa-id-card', 'Pia Loyalty Card', () => openModal('loyaltyModal')],
     ['fa-location-dot', 'Ganti Outlet Terdekat', () => openModal('outletModal')],
     ['fa-file-contract', 'Syarat & Ketentuan', () => { location.href = 'syarat-ketentuan.html'; }],
-    ['fa-user-lock', 'Kebijakan Privasi', () => { location.href = 'kebijakan-privasi.html'; }]
+    ['fa-user-lock', 'Kebijakan Privasi', () => { location.href = 'kebijakan-privasi.html'; }],
+    ['fa-mobile-screen-button', 'Install Aplikasi Kopi Pia', () => installApp()]
 ];
 function renderSidebar() {
     $('sidebarNav').innerHTML = SIDEBAR_ITEMS.map((it, i) =>
@@ -1689,6 +1690,9 @@ async function init() {
 
     const params = new URLSearchParams(location.search);
     if (params.has('admin')) return openAdminPanel();
+    const shortcut = { lacak: () => openModal('trackingModal'), best: () => openBestSeller(), outlet: () => openModal('outletModal'), akun: () => openAccountModal() }[params.get('open')];
+    if (shortcut) { history.replaceState(null, '', location.pathname); return setTimeout(shortcut, 200); }
+    setTimeout(maybeShowInstallBanner, 4000);
     if (params.get('register') === '1' && !me) {
         if (params.get('ref')) store.set('pending_ref', params.get('ref'));
         authMode = 'register';
@@ -1698,3 +1702,44 @@ async function init() {
     else if (!selectedOutlet) setTimeout(() => openModal('outletNoticeModal'), 300);
 }
 document.addEventListener('DOMContentLoaded', init);
+
+// ---------------------------- PWA / INSTALL APLIKASI ----------------------------
+let deferredInstall = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(e => console.warn('SW gagal:', e)));
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
+addEventListener('appinstalled', () => { deferredInstall = null; $('installBanner').classList.add('hidden'); showToast('Aplikasi Kopi Pia terpasang! ☕'); });
+function maybeShowInstallBanner() {
+    if (isStandalone() || store.get('install_dismissed', 0) > Date.now()) return;
+    if (!deferredInstall && !isIOS()) return;           // browser tidak mendukung install
+    if (document.querySelector('.modal.open')) return setTimeout(maybeShowInstallBanner, 8000);
+    $('installBanner').classList.remove('hidden');
+}
+function dismissInstall() {
+    $('installBanner').classList.add('hidden');
+    store.set('install_dismissed', Date.now() + 7 * 864e5);   // tampil lagi 7 hari kemudian
+}
+async function installApp() {
+    if (isStandalone()) return showToast('Kamu sudah memakai aplikasi Kopi Pia ☕');
+    if (deferredInstall) {
+        deferredInstall.prompt();
+        const { outcome } = await deferredInstall.userChoice;
+        deferredInstall = null;
+        $('installBanner').classList.add('hidden');
+        if (outcome !== 'accepted') store.set('install_dismissed', Date.now() + 7 * 864e5);
+        return;
+    }
+    const step = (ic, t) => `<div class="install-step"><span><i class="${ic}"></i></span><p>${t}</p></div>`;
+    $('installSteps').innerHTML = isIOS()
+        ? step('fa-brands fa-safari', 'Buka <b>www.kopipia.my.id</b> di <b>Safari</b>.') +
+          step('fa-solid fa-arrow-up-from-bracket', 'Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).') +
+          step('fa-regular fa-square-plus', 'Pilih <b>Tambahkan ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.')
+        : step('fa-brands fa-chrome', 'Buka <b>www.kopipia.my.id</b> di <b>Chrome</b>.') +
+          step('fa-solid fa-ellipsis-vertical', 'Ketuk menu <b>⋮</b> di kanan atas.') +
+          step('fa-solid fa-mobile-screen-button', 'Pilih <b>Install aplikasi</b> atau <b>Tambahkan ke layar utama</b>.');
+    $('installBanner').classList.add('hidden');
+    openModal('installModal');
+}
