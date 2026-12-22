@@ -137,7 +137,8 @@ dengan harga lebih hemat, pesan lewat website, bayar QRIS, ambil sendiri atau di
 - [x] Order via WhatsApp + QRIS, pickup / delivery ojol / Tim Kopi Pia
 - [x] Akun PIN, poin, check-in, loyalty, share promo, lacak pesanan
 - [x] Admin Panel (status pesanan, stok menu) + Supabase dengan RLS
-- [x] Domain sendiri: kopipia.my.id (panduan: `DEPLOY.md`) + Google Analytics/Meta Pixel
+- [x] Domain sendiri: kopipia.my.id (panduan: `DEPLOY.md`)
+- [ ] Google Analytics/Meta Pixel
 - [x] Halaman S&K / Privasi lengkap (`syarat-ketentuan.html`, `kebijakan-privasi.html`)
 - [ ] Data pengumuman di Supabase (`settings` → `announcement`) diganti salam "Sobat Pia"
 
