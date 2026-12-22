@@ -55,6 +55,9 @@ async function withBusy(btn, fn) {
 }
 
 // ---------------------------- SUPABASE CLIENT ----------------------------
+// Supabase diisi di data.js tetapi library gagal dimuat → JANGAN diam-diam jatuh ke mode lokal.
+const SB_MISSING = !!(CONFIG.supabaseUrl && CONFIG.supabaseKey && !window.supabase);
+if (SB_MISSING) console.error('Library Supabase (vendor/supabase/supabase.js) gagal dimuat. Web berjalan tanpa database.');
 const SB = (CONFIG.supabaseUrl && CONFIG.supabaseKey && window.supabase)
     ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey)
     : null;
@@ -1264,6 +1267,7 @@ function closeAnnouncement() {
 // ---------------------------- ADMIN ----------------------------
 const STATUSES = ['Diterima', 'Diproses', 'Siap Diambil', 'Selesai', 'Batal'];
 async function openAdminPanel() {
+    if (SB_MISSING) { showToast('Koneksi database gagal dimuat. Muat ulang halaman atau hubungi pengelola web.'); return; }
     $('adminPanel').classList.add('open');
     document.body.style.overflow = 'hidden';
     $('adminEmailInput').classList.toggle('hidden', !SB);

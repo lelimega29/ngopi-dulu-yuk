@@ -1,12 +1,15 @@
-# File yang TIDAK ikut di-deploy (tidak bisa dibuka publik di website)
-README.md
-ROADMAP.md
-DEPLOY.md
-supabase/
-data-outlet/
-contoh-outlets.csv
-tailwind.config.js
-tailwind.src.css
+# File yang TIDAK ikut di-deploy (tidak bisa dibuka publik di website).
+# Pakai "/" di depan agar hanya berlaku di folder utama.
+# PENTING: jangan tulis "supabase/" tanpa "/" di depan — itu ikut membuang
+# vendor/supabase/supabase.js sehingga web terputus dari database.
+/README.md
+/ROADMAP.md
+/DEPLOY.md
+/supabase/
+/data-outlet/
+/contoh-outlets.csv
+/tailwind.config.js
+/tailwind.src.css
 *.zip
-preview/
+/preview/
 node_modules/
