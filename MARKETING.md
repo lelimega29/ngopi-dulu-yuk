@@ -89,6 +89,8 @@
 - **DM otomatis** (Meta Business Suite): balasan cepat untuk kata kunci "harga", "order", "outlet".
 
 ### 🧵 Threads — percakapan & komunitas
+> 30 postingan siap salin untuk bulan pertama: [`marketing/threads-bulan-1.md`](marketing/threads-bulan-1.md)
+
 - **Frekuensi**: 1–3 thread/hari, teks pendek + 1 foto.
 - **Jenis post**:
   - Pertanyaan pancingan: "Tim Kopi Kenangan Mantan atau Fore Aren Latte? Jawab jujur 👇"
