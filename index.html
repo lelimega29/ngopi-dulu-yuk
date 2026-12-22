@@ -341,7 +341,10 @@
                     <div id="outletBrandOptions" class="grid grid-cols-3 gap-2"></div>
                 </div>
                 <div>
-                    <label for="outletCitySelect" class="text-xs font-black text-kopi-700 dark:text-kopi-200"><span class="step-num">2</span> Pilih Kota</label>
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="outletCitySelect" class="text-xs font-black text-kopi-700 dark:text-kopi-200"><span class="step-num">2</span> Pilih Kota</label>
+                        <button id="outletNearBtn" type="button" onclick="useMyLocation()" class="near-btn hidden"><i class="fa-solid fa-location-crosshairs"></i> Outlet terdekat</button>
+                    </div>
                     <select id="outletCitySelect" onchange="onOutletCityChange()" class="field"></select>
                 </div>
                 <div>
@@ -383,12 +386,21 @@
                 <h3><i class="fa-solid fa-list-check text-crema-500"></i> Cara Order</h3>
                 <button class="modal-x" onclick="closeModal('panduanModal')">×</button>
             </div>
+            <p class="text-[11px] font-black tracking-wider text-kopi-500 mb-2"><i class="fa-solid fa-person-walking"></i> PICK UP SENDIRI</p>
             <div class="grid grid-cols-2 gap-2.5">
                 <div class="step"><span>1</span><i class="fa-brands fa-whatsapp"></i><p>CHAT ADMIN</p></div>
                 <div class="step"><span>2</span><i class="fa-solid fa-mug-hot"></i><p>PILIH MENU</p></div>
                 <div class="step"><span>3</span><i class="fa-solid fa-qrcode"></i><p>BAYAR</p></div>
                 <div class="step"><span>4</span><i class="fa-solid fa-store"></i><p>AMBIL DI OUTLET</p></div>
             </div>
+            <p class="text-[11px] font-black tracking-wider text-kopi-500 mt-4 mb-2"><i class="fa-solid fa-motorcycle"></i> PICK UP DENGAN KURIR</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="step"><span>1</span><i class="fa-solid fa-mug-hot"></i><p>PILIH MENU &amp; METODE PICKUP</p></div>
+                <div class="step"><span>2</span><i class="fa-solid fa-qrcode"></i><p>BAYAR &amp; TUNGGU KONFIRMASI SIAP</p></div>
+                <div class="step"><span>3</span><i class="fa-solid fa-mobile-screen-button"></i><p>PESAN GOSEND / GRABEXPRESS KE OUTLET</p></div>
+                <div class="step"><span>4</span><i class="fa-solid fa-house"></i><p>KURIR ANTAR KE ALAMATMU</p></div>
+            </div>
+            <div class="notice-box mt-2.5"><i class="fa-solid fa-circle-info"></i><p class="text-[11px]">Di catatan kurir tulis <b>nama pemesan + kode order</b> agar barista mudah menyerahkan pesanan. Ongkos kurir dibayar langsung ke kurir. Tidak mau repot? Pilih metode <b>Delivery (Grab / Gojek)</b>, admin yang pesankan.</p></div>
             <p class="text-center text-xs font-black mt-4 text-kopi-500">PESAN SEKARANG KE MIMIN YA!</p>
             <div class="space-y-2 mt-2">
                 <a id="waLink1" target="_blank" class="wa-link"><i class="fa-brands fa-whatsapp"></i> <span id="waLink1Text"></span></a>
@@ -480,10 +492,10 @@
                 </div>
                 <label class="field-label">METODE PESANAN:</label>
                 <select id="orderMethod" onchange="onOrderMethodChange()" class="field">
-                    <option value="Pickup">Pickup (Ambil sendiri di outlet)</option>
+                    <option value="Pickup">Pickup (Ambil sendiri / kirim kurir sendiri)</option>
                     <option value="Ojol">Delivery (Grab / Gojek)</option>
-                    <option value="Tim">Delivery (Tim Kopi Pia)</option>
                 </select>
+                <p id="pickupCourierHint" class="text-[10px] text-kopi-500 mt-1"><i class="fa-solid fa-motorcycle"></i> Mau dijemput kurir (GoSend/GrabExpress)? Pilih Pickup, lalu pesan kurir ke outlet setelah admin konfirmasi pesanan siap. <a href="#" onclick="openModal('panduanModal'); return false;" class="font-bold underline">Lihat caranya</a></p>
                 <div id="deliveryAddressSection" class="hidden">
                     <label class="field-label">ALAMAT LENGKAP PENGIRIMAN:</label>
                     <textarea id="deliveryAddress" rows="2" placeholder="Masukkan nama jalan, nomor rumah, patokan..." class="field"></textarea>

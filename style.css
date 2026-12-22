@@ -541,3 +541,10 @@ select.field { cursor: pointer; }
   .header-bar { padding-top: env(safe-area-inset-top); }
   .bottom-nav { bottom: calc(12px + env(safe-area-inset-bottom)); }
 }
+
+/* Outlet terdekat */
+.near-btn { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: #F3EBDD; color: #85662F; white-space: nowrap; }
+.dark .near-btn { background: #2E2618; color: #E8D3A8; }
+.dist-badge { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #F3EBDD; color: #85662F; white-space: nowrap; flex-shrink: 0; }
+.dark .dist-badge { background: #2E2618; color: #E8D3A8; }
+.dist-badge i { font-size: 8px; }
