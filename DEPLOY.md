@@ -12,7 +12,7 @@ misalnya `kopipia.id`, menggantikan alamat `ngopi-dulu-yuk.vercel.app`.
 | Hosting | **Vercel** (paket Hobby, gratis), sudah tersambung ke repo GitHub ini |
 | Deploy otomatis | Setiap ada perubahan di branch `main`, Vercel memasang ulang web dalam ±1 menit |
 | Preview | Setiap Pull Request mendapat link preview sendiri (muncul di bagian *checks* PR) |
-| Alamat sekarang | https://kopipia.my.id (domain utama) · cadangan: https://ngopi-dulu-yuk.vercel.app |
+| Alamat sekarang | https://www.kopipia.my.id (domain utama; kopipia.my.id dialihkan ke www) · cadangan: https://ngopi-dulu-yuk.vercel.app |
 | Database | Supabase (tidak perlu diubah saat pindah domain) |
 
 Kamu **tidak perlu** menjalankan perintah apa pun di komputer. Cukup merge ke `main`, lalu web otomatis ter-update.
@@ -118,7 +118,7 @@ Setelah itu, semua DNS diatur di Vercel. Kalau nanti memakai email domain, recor
 
 ## 6. Setelah domain aktif (checklist)
 
-- [x] Ganti alamat di **`robots.txt`** dan **`sitemap.xml`** menjadi `https://kopipia.my.id`.
+- [x] Ganti alamat di **`robots.txt`** dan **`sitemap.xml`** menjadi `https://www.kopipia.my.id`.
 - [ ] Jadikan domain baru sebagai **alamat utama** di Vercel → Domains, dan atur `ngopi-dulu-yuk.vercel.app` agar **redirect** ke domain baru.
 - [ ] **Supabase** → Authentication → **URL Configuration** → isi **Site URL** dengan `https://kopipia.id`
       (agar link dari email Supabase, misalnya reset password admin, mengarah ke domain baru).
