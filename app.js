@@ -162,6 +162,34 @@ const SupaAPI = {
     async adminSetPrices(list) {
         const res = await Promise.all(list.map(x => SB.from('products').update({ price: x.price }).eq('id', x.id)));
         const bad = res.find(r => r.error); if (bad) throw bad.error;
+    },
+    async adminSaveProduct(p) {
+        const row = { brand: p.brand, category: p.category, name: p.name, price: p.price, normal_price: p.normalPrice || null,
+            description: p.desc || null, image_url: p.image || null, best_seller: !!p.bestSeller, available: !!p.available, sort_order: p.sortOrder ?? 999 };
+        const q = p.id ? SB.from('products').update(row).eq('id', p.id) : SB.from('products').insert(row);
+        const { data, error } = await q.select().single();
+        if (error) throw new Error(/null value in column "id"/.test(error.message) ? 'Jalankan dulu supabase/admin-editor.sql di Supabase.' : error.message);
+        return mapProduct(data);
+    },
+    async adminDeleteProduct(id) {
+        const { error } = await SB.from('products').delete().eq('id', id); if (error) throw error;
+    },
+    async adminUploadImage(blob) {
+        const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
+        const { error } = await SB.storage.from('menu').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
+        if (error) throw new Error(/bucket not found/i.test(error.message) ? 'Jalankan dulu supabase/admin-editor.sql di Supabase.' : error.message);
+        return SB.storage.from('menu').getPublicUrl(path).data.publicUrl;
+    },
+    async adminSetOutletHours(list) {
+        const res = await Promise.all(list.map(x => SB.from('outlets').update({ hours: x.hours }).eq('id', x.id)));
+        const bad = res.find(r => r.error); if (bad) throw bad.error;
+    },
+    async adminFillOutletHours(brand, city, hours, onlyEmpty) {
+        let q = SB.from('outlets').update({ hours }).eq('brand', brand);
+        if (city) q = q.eq('city', city);
+        if (onlyEmpty) q = q.or('hours.is.null,hours.eq.');
+        const { data, error } = await q.select('id'); if (error) throw error;
+        return data.length;
     }
 };
 
@@ -169,10 +197,27 @@ const LocalAPI = {
     accounts() { return store.get('accounts', {}); },
     save(a) { store.set('accounts', a); },
     orders() { return store.get('orders', []); },
-    async loadOutlets(brand) { return (OUTLETS[brand] || []).map(o => ({ ...o, brand, city: o.city || 'Lainnya', premium: !!o.premium })); },
+    async loadOutlets(brand) {
+        const hrs = store.get('outletHours', {});
+        return (OUTLETS[brand] || []).map(o => ({ ...o, brand, city: o.city || 'Lainnya', premium: !!o.premium, hours: o.id in hrs ? hrs[o.id] : (o.hours || '') }));
+    },
     async loadCatalog() {
-        const stock = store.get('stock', {}), prices = store.get('prices', {});
+        const stock = store.get('stock', {}), prices = store.get('prices', {}), ed = store.get('menuEdits', { up: {}, del: [] });
+        PRODUCTS = PRODUCTS.filter(p => !ed.del.includes(p.id) && !(p.id in ed.up)).concat(Object.values(ed.up));
         PRODUCTS.forEach(p => { if (p.id in stock) p.available = stock[p.id]; if (p.id in prices) p.price = prices[p.id]; });
+    },
+    async adminSaveProduct(p) {
+        const ed = store.get('menuEdits', { up: {}, del: [] }), saved = { ...p, id: p.id || Date.now() };
+        ed.up[saved.id] = saved; store.set('menuEdits', ed);
+        const pr = store.get('prices', {}); delete pr[saved.id]; store.set('prices', pr);
+        return saved;
+    },
+    async adminDeleteProduct(id) { const ed = store.get('menuEdits', { up: {}, del: [] }); delete ed.up[id]; ed.del.push(id); store.set('menuEdits', ed); },
+    async adminUploadImage(blob) { return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); }); },
+    async adminSetOutletHours(list) { const h = store.get('outletHours', {}); list.forEach(x => h[x.id] = x.hours); store.set('outletHours', h); },
+    async adminFillOutletHours(brand, city, hours, onlyEmpty) {
+        const list = (await this.loadOutlets(brand)).filter(o => (!city || o.city === city) && (!onlyEmpty || !o.hours));
+        await this.adminSetOutletHours(list.map(o => ({ id: o.id, hours }))); return list.length;
     },
     lots(a) { const lim = new Date(); lim.setMonth(lim.getMonth() - CONFIG.pointExpiryMonths); return (a.points || []).filter(p => new Date(p.at) > lim && p.remaining > 0); },
     addPoints(a, amount, note) {
@@ -1307,6 +1352,8 @@ function showAdminDashboard() {
     renderAdminStock();
     $('adminPriceBrand').innerHTML = BRANDS.map(b => `<option ${b.name === selectedBrand ? 'selected' : ''}>${b.name}</option>`).join('');
     renderAdminPrices();
+    ['adminMenuBrand', 'adminHoursBrand'].forEach(id => $(id).innerHTML = BRANDS.map(b => `<option ${b.name === selectedBrand ? 'selected' : ''}>${b.name}</option>`).join(''));
+    renderAdminMenu(); loadAdminHours();
 }
 let adminOrdersCache = [];
 async function renderAdmin() {
@@ -1414,6 +1461,182 @@ function downloadPriceCsv() {
     const rows = [['id', 'brand', 'kategori', 'nama', 'harga_resmi', 'harga_jual']].concat(PRODUCTS.filter(p => p.brand === brand).map(p => [p.id, p.brand, p.category, p.name, p.normalPrice || '', p.price]));
     const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `harga-${brand.toLowerCase().replace(/\s+/g, '-')}.csv`; a.click();
+}
+// ---------- Kelola Menu (tambah / ubah / hapus + foto) ----------
+let menuEditImage = null;   // { blob, url } foto baru yang belum di-upload
+function renderAdminMenu() {
+    const brand = $('adminMenuBrand').value || selectedBrand;
+    const kw = ($('adminMenuSearch').value || '').toLowerCase().trim();
+    const list = PRODUCTS.filter(p => p.brand === brand && (!kw || p.name.toLowerCase().includes(kw) || p.category.toLowerCase().includes(kw)));
+    $('adminMenuInfo').innerText = `${list.length} menu · ${list.filter(p => !p.image).length} tanpa foto`;
+    $('adminMenuList').innerHTML = list.length ? list.map(p => `
+        <div class="price-row">
+            <div class="price-thumb">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : catVisual(p.category)[1]}</div>
+            <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold truncate">${esc(p.name)}${p.available === false ? ' <span class="text-red-400">(habis)</span>' : ''}</p>
+                <p class="text-[10px] text-kopi-300">${esc(p.category)} · ${rp(p.price)}</p>
+            </div>
+            <button onclick="openMenuEditor(${p.id})" class="admin-btn shrink-0"><i class="fa-solid fa-pen"></i> Ubah</button>
+        </div>`).join('') : '<p class="text-center text-xs text-kopi-300 py-4">Belum ada menu.</p>';
+    $('menuEdCatList').innerHTML = [...new Set(PRODUCTS.filter(p => p.brand === brand).map(p => p.category))].map(c => `<option value="${esc(c)}">`).join('');
+}
+function openMenuEditor(id) {
+    const brand = $('adminMenuBrand').value || selectedBrand;
+    const p = id ? productById(id) : { brand, category: '', name: '', price: 0, normalPrice: null, desc: '', image: '', bestSeller: false, available: true };
+    menuEditImage = null;
+    $('menuEdId').value = p.id || '';
+    $('menuEdTitle').innerText = id ? 'Ubah Menu' : `Tambah Menu ${brand}`;
+    $('menuEdBrand').value = p.brand;
+    $('menuEdCategory').value = p.category; $('menuEdName').value = p.name;
+    $('menuEdPrice').value = p.price || ''; $('menuEdNormal').value = p.normalPrice || '';
+    $('menuEdDesc').value = p.desc || ''; $('menuEdImageUrl').value = p.image || '';
+    $('menuEdBest').checked = !!p.bestSeller; $('menuEdAvail').checked = p.available !== false;
+    $('menuEdFile').value = '';
+    $('menuEdDelete').classList.toggle('hidden', !id);
+    menuEdPreview();
+    $('menuEditor').classList.remove('hidden');
+    $('menuEditor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function closeMenuEditor() { $('menuEditor').classList.add('hidden'); menuEditImage = null; }
+function menuEdPreview() {
+    const url = menuEditImage ? menuEditImage.url : $('menuEdImageUrl').value.trim();
+    $('menuEdPreview').innerHTML = url ? `<img src="${esc(url)}" alt="" onerror="this.replaceWith(document.createTextNode('⚠️'))">` : catVisual($('menuEdCategory').value)[1];
+}
+// Kecilkan foto (maks 800px) sebelum upload agar hemat kuota dan cepat dimuat
+function shrinkImage(file, max = 800) {
+    return new Promise((ok, no) => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => {
+            const k = Math.min(1, max / Math.max(img.width, img.height));
+            const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            c.toBlob(b => b ? ok(b) : no(new Error('Gagal memproses foto')), 'image/jpeg', 0.85);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); no(new Error('File bukan gambar')); };
+        img.src = url;
+    });
+}
+async function onMenuEdFile(input) {
+    const f = input.files[0]; if (!f) return;
+    try { const blob = await shrinkImage(f); menuEditImage = { blob, url: URL.createObjectURL(blob) }; menuEdPreview(); }
+    catch (e) { showToast(errMsg(e)); input.value = ''; }
+}
+async function saveMenuEditor() {
+    const id = Number($('menuEdId').value) || null, old = id ? productById(id) : null;
+    const p = {
+        id, brand: $('menuEdBrand').value, category: $('menuEdCategory').value.trim(), name: $('menuEdName').value.trim(),
+        price: Math.max(0, parseInt($('menuEdPrice').value || '0', 10)), normalPrice: parseInt($('menuEdNormal').value || '0', 10) || null,
+        desc: $('menuEdDesc').value.trim(), image: $('menuEdImageUrl').value.trim(),
+        bestSeller: $('menuEdBest').checked, available: $('menuEdAvail').checked,
+        bundle: old ? old.bundle : null, shareable: old ? old.shareable : false
+    };
+    if (!p.category || !p.name) return showToast('Kategori dan nama menu wajib diisi');
+    if (!p.price) return showToast('Harga jual wajib diisi');
+    const btn = $('menuEdSave');
+    await withBusy(btn, async () => {
+        try {
+            if (menuEditImage) p.image = await API.adminUploadImage(menuEditImage.blob);
+            const saved = { ...old, ...(await API.adminSaveProduct(p)) };
+            const i = PRODUCTS.findIndex(x => x.id === saved.id);
+            if (i >= 0) PRODUCTS[i] = saved; else PRODUCTS.push(saved);
+            closeMenuEditor(); renderAdminMenu(); renderAdminPrices(); renderAdminStock(); renderCategories(); renderMenu();
+            showToast(id ? 'Menu diperbarui' : 'Menu ditambahkan');
+        } catch (e) { showToast(errMsg(e)); }
+    });
+}
+async function deleteMenuEditor() {
+    const id = Number($('menuEdId').value); const p = productById(id); if (!p) return;
+    if (!confirm(`Hapus menu "${p.name}"? Tindakan ini tidak bisa dibatalkan.\n\nTips: kalau hanya sementara, matikan "Tersedia" saja.`)) return;
+    try {
+        await API.adminDeleteProduct(id);
+        PRODUCTS = PRODUCTS.filter(x => x.id !== id);
+        if (cart.some(c => c.pid === id)) { cart = cart.filter(c => c.pid !== id); saveCart(); }
+        closeMenuEditor(); renderAdminMenu(); renderAdminPrices(); renderAdminStock(); renderCategories(); renderMenu();
+        showToast('Menu dihapus');
+    } catch (e) { showToast(errMsg(e)); }
+}
+
+// ---------- Jam Buka Outlet ----------
+let adminOutlets = [];
+async function loadAdminHours() {
+    const brand = $('adminHoursBrand').value || selectedBrand;
+    $('adminHoursList').innerHTML = '<p class="text-center text-xs text-kopi-300 py-4"><i class="fa-solid fa-spinner fa-spin"></i> Memuat outlet...</p>';
+    try {
+        delete outletCache[brand];
+        adminOutlets = await API.loadOutlets(brand);
+        const cities = [...new Set(adminOutlets.map(o => o.city))].sort();
+        $('adminHoursCity').innerHTML = '<option value="">Semua kota</option>' + cities.map(c => `<option>${esc(c)}</option>`).join('');
+        renderAdminHours();
+    } catch (e) { $('adminHoursList').innerHTML = `<p class="text-center text-xs text-red-400 py-4">${esc(errMsg(e))}</p>`; }
+}
+function adminHoursFiltered() {
+    const city = $('adminHoursCity').value, kw = ($('adminHoursSearch').value || '').toLowerCase().trim(), empty = $('adminHoursEmpty').checked;
+    return adminOutlets.filter(o => (!city || o.city === city) && (!empty || !o.hours) && (!kw || (o.name + ' ' + o.address).toLowerCase().includes(kw)));
+}
+function renderAdminHours() {
+    const list = adminHoursFiltered(), shown = list.slice(0, 100);
+    $('adminHoursInfo').innerText = `${list.length} outlet${list.length > 100 ? ' (100 pertama ditampilkan, pakai filter kota/cari)' : ''} · ${adminOutlets.filter(o => !o.hours).length} dari ${adminOutlets.length} belum ada jam buka`;
+    $('adminHoursList').innerHTML = shown.length ? shown.map(o => `
+        <div class="price-row" data-id="${o.id}">
+            <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold truncate">${esc(o.name)}</p>
+                <p class="text-[10px] text-kopi-300 truncate">${esc(o.city)} · ${esc(o.address)}</p>
+            </div>
+            <input value="${esc(o.hours)}" data-orig="${esc(o.hours)}" placeholder="07:00 - 22:00" oninput="onHoursInput(this)" class="price-input-wrap hours-input">
+        </div>`).join('') : '<p class="text-center text-xs text-kopi-300 py-4">Tidak ada outlet.</p>';
+    updateHoursDirty();
+}
+const HOURS_RE = /^([01]?\d|2[0-3])[:.][0-5]\d\s*-\s*([01]?\d|2[0-4])[:.][0-5]\d$/;
+const normHours = v => { const m = v.trim().match(/^(\d{1,2})[:.](\d{2})\s*-\s*(\d{1,2})[:.](\d{2})$/); return m ? `${m[1].padStart(2, '0')}:${m[2]} - ${m[3].padStart(2, '0')}:${m[4]}` : v.trim(); };
+function onHoursInput(el) {
+    const v = el.value.trim();
+    el.closest('.price-row').classList.toggle('dirty', v !== el.dataset.orig);
+    el.classList.toggle('invalid', !!v && !HOURS_RE.test(v));
+    updateHoursDirty();
+}
+function updateHoursDirty() {
+    const n = document.querySelectorAll('#adminHoursList .price-row.dirty').length;
+    $('adminHoursSaveBtn').disabled = !n;
+    $('adminHoursSaveBtn').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Simpan ${n ? n + ' perubahan' : ''}`;
+}
+async function saveAdminHours() {
+    const rows = [...document.querySelectorAll('#adminHoursList .price-row.dirty')];
+    if (rows.some(r => r.querySelector('input').classList.contains('invalid'))) return showToast('Format jam salah. Contoh: 07:00 - 22:00');
+    const changes = rows.map(r => ({ id: Number(r.dataset.id), hours: normHours(r.querySelector('input').value) }));
+    if (!changes.length) return;
+    await withBusy($('adminHoursSaveBtn'), async () => {
+        try {
+            await API.adminSetOutletHours(changes);
+            changes.forEach(c => { const o = adminOutlets.find(x => x.id === c.id); if (o) o.hours = c.hours; });
+            afterHoursChange(); showToast(`${changes.length} jam buka tersimpan`);
+        } catch (e) { showToast(errMsg(e)); }
+    });
+    updateHoursDirty();
+}
+async function fillAdminHours() {
+    const brand = $('adminHoursBrand').value, city = $('adminHoursCity').value, hours = normHours($('adminHoursFill').value || '');
+    const onlyEmpty = $('adminHoursFillEmpty').checked;
+    if (!HOURS_RE.test(hours)) return showToast('Format jam salah. Contoh: 07:00 - 22:00');
+    const target = adminOutlets.filter(o => (!city || o.city === city) && (!onlyEmpty || !o.hours)).length;
+    if (!target) return showToast('Tidak ada outlet yang perlu diisi');
+    if (!confirm(`Isi jam buka "${hours}" untuk ${target} outlet ${brand}${city ? ' di ' + city : ''}${onlyEmpty ? ' yang masih kosong' : ' (menimpa jam yang sudah ada)'}?`)) return;
+    await withBusy($('adminHoursFillBtn'), async () => {
+        try {
+            const n = await API.adminFillOutletHours(brand, city || null, hours, onlyEmpty);
+            adminOutlets.forEach(o => { if ((!city || o.city === city) && (!onlyEmpty || !o.hours)) o.hours = hours; });
+            afterHoursChange(); showToast(`${n} outlet diisi jam ${hours}`);
+        } catch (e) { showToast(errMsg(e)); }
+    });
+}
+function afterHoursChange() {
+    const brand = $('adminHoursBrand').value;
+    outletCache[brand] = Promise.resolve(adminOutlets);
+    if (selectedOutlet && selectedOutlet.brand === brand) {
+        const o = adminOutlets.find(x => x.id === selectedOutlet.id);
+        if (o) { selectedOutlet = { ...selectedOutlet, hours: o.hours }; store.set('outlet_' + brand, selectedOutlet); renderOutletHeader(); }
+    }
+    renderAdminHours();
 }
 async function setStock(id, available) {
     try { await API.adminSetStock(id, available); productById(id).available = available; renderAdminStock(); renderMenu(); showToast('Stok diperbarui'); }

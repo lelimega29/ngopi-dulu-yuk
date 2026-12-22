@@ -874,6 +874,68 @@
                     <div id="adminPriceList" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-1"></div>
                     <button id="adminPriceSaveBtn" onclick="saveAdminPrices()" class="btn-primary w-full mt-3" disabled><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
                 </div>
+                <div class="admin-card">
+                    <div class="flex justify-between items-center mb-2 gap-2 flex-wrap">
+                        <h3 class="font-black text-crema-300">🍽️ Kelola Menu</h3>
+                        <div class="flex gap-2">
+                            <select id="adminMenuBrand" onchange="closeMenuEditor(); renderAdminMenu()" class="admin-btn"></select>
+                            <button onclick="openMenuEditor()" class="admin-btn !bg-crema-500 !text-kopi-950 !border-crema-500"><i class="fa-solid fa-plus"></i> Tambah Menu</button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-kopi-300 mb-2">Tambah menu baru, ubah nama/kategori/foto, atau hapus menu. Foto otomatis dikecilkan sebelum di-upload.</p>
+                    <div id="menuEditor" class="hidden menu-editor">
+                        <input type="hidden" id="menuEdId"><input type="hidden" id="menuEdBrand">
+                        <div class="flex justify-between items-center mb-3"><h4 id="menuEdTitle" class="font-black text-sm">Ubah Menu</h4><button onclick="closeMenuEditor()" class="admin-btn !px-2.5" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></div>
+                        <div class="flex gap-3 items-start mb-3">
+                            <div id="menuEdPreview" class="price-thumb !w-20 !h-20 !text-3xl"></div>
+                            <div class="flex-1 min-w-0 space-y-2">
+                                <label class="admin-btn inline-flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-camera"></i> Pilih foto<input type="file" id="menuEdFile" accept="image/*" class="hidden" onchange="onMenuEdFile(this)"></label>
+                                <input id="menuEdImageUrl" oninput="menuEditImage=null; menuEdPreview()" placeholder="...atau tempel link foto (https://...)" class="ed-input">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mb-2">
+                            <label class="ed-label col-span-2">Nama menu<input id="menuEdName" class="ed-input" placeholder="Contoh: Aren Latte"></label>
+                            <label class="ed-label">Kategori<input id="menuEdCategory" list="menuEdCatList" oninput="menuEdPreview()" class="ed-input" placeholder="Contoh: Classic Coffee"><datalist id="menuEdCatList"></datalist></label>
+                            <label class="ed-label">Harga jual (Rp)<input id="menuEdPrice" type="number" min="0" step="500" inputmode="numeric" class="ed-input"></label>
+                            <label class="ed-label">Harga resmi brand (Rp, opsional)<input id="menuEdNormal" type="number" min="0" step="500" inputmode="numeric" class="ed-input"></label>
+                            <label class="ed-label">Deskripsi (opsional)<input id="menuEdDesc" class="ed-input"></label>
+                        </div>
+                        <div class="flex gap-4 text-[11px] font-bold mb-3">
+                            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="menuEdAvail"> Tersedia</label>
+                            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="menuEdBest"> Best Seller</label>
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="menuEdDelete" onclick="deleteMenuEditor()" class="admin-btn !text-red-400"><i class="fa-solid fa-trash"></i> Hapus</button>
+                            <button id="menuEdSave" onclick="saveMenuEditor()" class="btn-primary flex-1"><i class="fa-solid fa-floppy-disk"></i> Simpan Menu</button>
+                        </div>
+                    </div>
+                    <input id="adminMenuSearch" oninput="renderAdminMenu()" placeholder="Cari menu atau kategori..." class="admin-input !text-left !py-2.5 mb-1 text-xs">
+                    <p id="adminMenuInfo" class="text-[10px] text-kopi-300 mb-2"></p>
+                    <div id="adminMenuList" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+                </div>
+                <div class="admin-card">
+                    <div class="flex justify-between items-center mb-2 gap-2 flex-wrap">
+                        <h3 class="font-black text-crema-300">🕒 Jam Buka Outlet</h3>
+                        <div class="flex gap-2">
+                            <select id="adminHoursBrand" onchange="loadAdminHours()" class="admin-btn"></select>
+                            <select id="adminHoursCity" onchange="renderAdminHours()" class="admin-btn max-w-[150px]"></select>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-kopi-300 mb-2">Format: <b>07:00 - 22:00</b>. Status buka/tutup outlet dihitung dari jam ini.</p>
+                    <div class="flex flex-wrap items-center gap-2 mb-2 text-[11px]">
+                        <span class="font-bold">Isi massal:</span>
+                        <input id="adminHoursFill" placeholder="07:00 - 22:00" class="admin-btn w-32 text-center">
+                        <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="adminHoursFillEmpty" checked> hanya yang kosong</label>
+                        <button id="adminHoursFillBtn" onclick="fillAdminHours()" class="admin-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Terapkan ke kota terpilih</button>
+                    </div>
+                    <div class="flex gap-2 items-center mb-1">
+                        <input id="adminHoursSearch" oninput="renderAdminHours()" placeholder="Cari nama atau alamat outlet..." class="admin-input !text-left !py-2.5 text-xs flex-1">
+                        <label class="flex items-center gap-1 text-[11px] font-bold whitespace-nowrap cursor-pointer"><input type="checkbox" id="adminHoursEmpty" onchange="renderAdminHours()"> Yang kosong</label>
+                    </div>
+                    <p id="adminHoursInfo" class="text-[10px] text-kopi-300 mb-2"></p>
+                    <div id="adminHoursList" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+                    <button id="adminHoursSaveBtn" onclick="saveAdminHours()" class="btn-primary w-full mt-3" disabled><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+                </div>
                 <button onclick="adminLogout()" class="admin-btn w-full mt-2"><i class="fa-solid fa-right-from-bracket"></i> Keluar Admin</button>
             </div>
         </div>

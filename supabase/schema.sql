@@ -36,6 +36,9 @@ create table if not exists public.outlets (
 
 alter table public.outlets add column if not exists city text;
 alter table public.products add column if not exists normal_price integer;   -- harga resmi brand (patokan di Admin → Harga Menu)
+create sequence if not exists public.products_id_seq start with 500001;     -- id menu baru dari Admin → Kelola Menu
+alter table public.products alter column id set default nextval('public.products_id_seq');
+-- Bucket foto menu (Storage): jalankan juga supabase/admin-editor.sql
 create index if not exists outlets_brand_city_idx on public.outlets (brand, city);
 
 create table if not exists public.settings (

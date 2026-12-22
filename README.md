@@ -46,6 +46,14 @@ satuan (Paket Hemat & menu Tomoro tetap). Lalu buka **Admin Panel → Harga Menu
 Aman dijalankan ulang: harga jual, stok, dan best seller yang sudah kamu atur tidak ditimpa.
 Foto menu ditampilkan langsung dari server brand; jika suatu foto gagal dimuat, kartu menu menampilkan ikon.
 
+### Kelola menu & jam buka outlet dari Admin Panel
+Jalankan **sekali** `supabase/admin-editor.sql` di SQL Editor → **Run** (membuat nomor id otomatis untuk menu baru
+dan tempat penyimpanan foto menu). Setelah itu di **Admin Panel**:
+- **🍽️ Kelola Menu**: tambah menu baru, ubah nama/kategori/harga/deskripsi, upload foto (otomatis dikecilkan), tandai
+  Best Seller/Tersedia, atau hapus menu.
+- **🕒 Jam Buka Outlet**: ubah jam buka per outlet (format `07:00 - 22:00`), atau isi massal per brand/kota untuk outlet
+  yang jamnya masih kosong.
+
 ### Import outlet seluruh Indonesia (disarankan)
 Jalankan isi `supabase/import-outlets-indonesia.sql` di SQL Editor → **Run** (aman dijalankan ulang).
 Berisi **1.416 outlet Kopi Kenangan** dan **417 outlet Fore Coffee** dari situs resmi masing-masing brand,

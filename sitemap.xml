@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Ganti https://ngopi-dulu-yuk.vercel.app dengan domain kamu setelah domain terpasang (lihat DEPLOY.md) -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ngopi-dulu-yuk.vercel.app/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://ngopi-dulu-yuk.vercel.app/syarat-ketentuan</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://ngopi-dulu-yuk.vercel.app/kebijakan-privasi</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.kopipia.my.id/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.kopipia.my.id/syarat-ketentuan</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.kopipia.my.id/kebijakan-privasi</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
 </urlset>

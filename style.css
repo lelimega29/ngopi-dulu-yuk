@@ -517,3 +517,10 @@ select.field { cursor: pointer; }
 #adminPriceSaveBtn:disabled { opacity: .45; cursor: not-allowed; }
 .pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 10px; color: #C9B79C; }
 .pw-toggle:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.menu-editor { background: var(--espresso); border: 1px solid #D4B37A; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+.ed-label { display: flex; flex-direction: column; gap: 4px; font-size: 10px; font-weight: 800; color: #C9B79C; }
+.ed-input { width: 100%; background: var(--roast); border: 1px solid var(--mocha); border-radius: 10px; padding: 9px 10px; color: #fff; font-size: 12px; font-weight: 600; outline: none; }
+.ed-input:focus { border-color: #D4B37A; }
+.hours-input { width: 128px; color: #fff; font-weight: 800; font-size: 12px; padding: 7px 8px; text-align: center; outline: none; flex-shrink: 0; }
+.hours-input.invalid { border-color: #f87171; color: #fca5a5; }
+#adminHoursSaveBtn:disabled { opacity: .45; cursor: not-allowed; }
