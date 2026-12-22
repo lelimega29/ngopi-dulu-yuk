@@ -82,14 +82,17 @@ const SupaAPI = {
     async loadOutlets(brand) {
         // Supabase membatasi 1000 baris per permintaan → ambil bertahap
         const all = [], step = 1000;
+        let cols = 'id,brand,city,name,address,hours,premium,lat,lng';
         for (let from = 0; ; from += step) {
-            const { data, error } = await SB.from('outlets').select('id,brand,city,name,address,hours,premium')
+            const { data, error } = await SB.from('outlets').select(cols)
                 .eq('brand', brand).order('city').order('name').order('id').range(from, from + step - 1);
+            if (error && cols.includes('lat') && /lat|lng|column/i.test(error.message)) { cols = 'id,brand,city,name,address,hours,premium'; from -= step; continue; }   // koordinat belum di-import
             if (error) throw error;
             all.push(...data);
             if (data.length < step) break;
         }
-        return all.map(x => ({ id: Number(x.id), brand: x.brand, city: x.city || 'Lainnya', name: x.name, address: x.address, hours: x.hours || '', premium: !!x.premium }));
+        return all.map(x => ({ id: Number(x.id), brand: x.brand, city: x.city || 'Lainnya', name: x.name, address: x.address, hours: x.hours || '', premium: !!x.premium,
+            lat: x.lat == null ? null : Number(x.lat), lng: x.lng == null ? null : Number(x.lng) }));
     },
     async loadCatalog() {
         const [p, s] = await Promise.all([
@@ -426,7 +429,8 @@ function executeBrandSwitch(name, outlet) {
     selectedOutlet = validOutlet(outlet || store.get('outlet_' + name, null));
     currentCategory = 'Semua';
     renderBrands(); renderCategories(); renderWifi(); renderMenu(); renderOutletHeader(); updateCartUI();
-    if (!selectedOutlet) setTimeout(() => openModal('outletNoticeModal'), 250);
+    if (outlet) return;
+    if (userLoc || !selectedOutlet) autoSelectNearest(name).then(ok => { if (!ok && !selectedOutlet && name === selectedBrand) openModal('outletNoticeModal'); });
 }
 
 // ---------------------------- WIFI ----------------------------
@@ -665,9 +669,54 @@ async function brandOutlets(brand) {
     if (!outletCache[brand]) outletCache[brand] = API.loadOutlets(brand).catch(e => { delete outletCache[brand]; throw e; });
     return outletCache[brand];
 }
+// ---------- Outlet terdekat (lokasi diproses hanya di HP pelanggan) ----------
+const NEAR_MAX_KM = 30;                       // tidak memilih otomatis jika outlet terdekat lebih jauh dari ini
+const MANUAL_HOLD_MS = 6 * 3600e3;            // pilihan manual dihormati selama 6 jam
+let userLoc = (() => { try { const l = JSON.parse(sessionStorage.getItem('ndy_loc')); return l && Date.now() - l.at < 30 * 60e3 ? l : null; } catch { return null; } })();
+function distKm(a, b) {
+    const R = 6371, r = x => x * Math.PI / 180;
+    const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+}
+const hasCoord = o => Number.isFinite(o.lat) && Number.isFinite(o.lng) && o.lat !== null;
+const fmtKm = km => km < 1 ? `${Math.round(km * 1000 / 10) * 10} m` : `${km.toFixed(km < 10 ? 1 : 0).replace('.', ',')} km`;
+function getUserLocation(timeout = 9000) {
+    if (userLoc) return Promise.resolve(userLoc);
+    if (!navigator.geolocation) return Promise.reject(new Error('Browser tidak mendukung lokasi'));
+    return new Promise((ok, no) => navigator.geolocation.getCurrentPosition(
+        p => { userLoc = { lat: p.coords.latitude, lng: p.coords.longitude, at: Date.now() }; sessionStorage.setItem('ndy_loc', JSON.stringify(userLoc)); ok(userLoc); },
+        e => no(new Error(e.code === 1 ? 'Izin lokasi ditolak. Aktifkan lokasi di pengaturan browser, atau pilih outlet manual.' : 'Lokasi tidak ditemukan. Coba lagi atau pilih outlet manual.')),
+        { enableHighAccuracy: false, timeout, maximumAge: 10 * 60e3 }));
+}
+async function nearestOutlets(brand, n = 1) {
+    const loc = await getUserLocation();
+    return (await brandOutlets(brand)).filter(hasCoord).map(o => ({ ...o, km: distKm(loc, o) })).sort((a, b) => a.km - b.km).slice(0, n);
+}
+const manualRecent = brand => Date.now() - store.get('outlet_manual_' + brand, 0) < MANUAL_HOLD_MS;
+// Dipanggil saat web dibuka / ganti brand. Mengembalikan true jika outlet dipilih otomatis.
+async function autoSelectNearest(brand = selectedBrand) {
+    if (manualRecent(brand) && selectedOutlet) return false;
+    try {
+        const [o] = await nearestOutlets(brand, 1);
+        if (!o || o.km > NEAR_MAX_KM || brand !== selectedBrand) return false;
+        if (!selectedOutlet || selectedOutlet.id !== o.id) {
+            applyOutlet(o, { silent: true });
+            showToast(`📍 Outlet terdekat: ${o.name} (${fmtKm(o.km)}). Ketuk nama outlet di atas untuk ganti.`);
+        }
+        return true;
+    } catch (e) { console.info('Outlet terdekat:', e.message); return false; }
+}
+async function useMyLocation() {
+    const btn = $('outletNearBtn');
+    await withBusy(btn, async () => {
+        try { userLoc = null; sessionStorage.removeItem('ndy_loc'); await getUserLocation(); outletDraft.city = '__near'; outletDraft.page = 1; $('outletSearchInput').value = ''; await renderOutletPicker(); }
+        catch (e) { showToast(e.message); }
+    });
+}
 function openOutletPicker() {
     const cur = selectedOutlet || validOutlet(store.get('outlet_' + selectedBrand, null));
-    outletDraft = { brand: selectedBrand, city: cur ? cur.city : '', page: 1 };
+    outletDraft = { brand: selectedBrand, city: userLoc ? '__near' : (cur ? cur.city : ''), page: 1 };
     $('outletSearchInput').value = '';
     renderOutletPicker();
 }
@@ -691,9 +740,12 @@ async function renderOutletPicker() {
     const counts = {};
     list.forEach(o => counts[o.city] = (counts[o.city] || 0) + 1);
     const cities = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'id'));
-    if (d.city && !counts[d.city]) d.city = '';
+    const canNear = list.some(hasCoord);
+    if (d.city && !counts[d.city] && !(d.city === '__near' && canNear && userLoc)) d.city = '';
     sel.innerHTML = `<option value="">— Pilih kota (${cities.length} kota) —</option>` +
+        (canNear && userLoc ? '<option value="__near">📍 Terdekat dari lokasimu</option>' : '') +
         cities.map(c => `<option value="${esc(c)}">${esc(c)} (${counts[c]})</option>`).join('');
+    $('outletNearBtn').classList.toggle('hidden', !canNear || !navigator.geolocation);
     sel.value = d.city; sel.disabled = false;
     renderOutletList();
 }
@@ -721,11 +773,14 @@ async function renderOutletList() {
     }
     let all;
     try { all = await brandOutlets(d.brand); } catch { return; }
-    const list = all.filter(o => (!d.city || o.city === d.city) && (!kw || (o.name + ' ' + o.address).toLowerCase().includes(kw)));
+    const near = d.city === '__near' && userLoc;
+    let list = all.filter(o => (near ? hasCoord(o) : (!d.city || o.city === d.city)) && (!kw || (o.name + ' ' + o.address).toLowerCase().includes(kw)));
+    if (userLoc) list = list.map(o => hasCoord(o) ? { ...o, km: distKm(userLoc, o) } : o);
+    if (near) list = list.sort((a, b) => a.km - b.km).slice(0, 30);
     const pages = Math.max(1, Math.ceil(list.length / OUTLETS_PER_PAGE));
     d.page = Math.min(Math.max(1, d.page), pages);
     const slice = list.slice((d.page - 1) * OUTLETS_PER_PAGE, d.page * OUTLETS_PER_PAGE);
-    $('outletCountLabel').innerText = `(${list.length} outlet)`;
+    $('outletCountLabel').innerText = near ? '(30 terdekat)' : `(${list.length} outlet)`;
     box.innerHTML = slice.length ? slice.map(o => {
         const open = outletStatus(o.hours);
         const active = selectedOutlet && selectedOutlet.id === o.id && d.brand === selectedBrand;
@@ -733,6 +788,7 @@ async function renderOutletList() {
         <button class="outlet-item ${active ? 'active' : ''}" onclick="chooseOutlet(${o.id})">
             <div class="flex items-start gap-1.5">
                 <p class="font-extrabold text-sm flex-1">${esc(o.name)} ${o.premium ? '<span class="premium-badge align-middle">Outlet Mahal</span>' : ''}</p>
+                ${o.km != null ? `<span class="dist-badge"><i class="fa-solid fa-location-arrow"></i> ${fmtKm(o.km)}</span>` : ''}
                 ${open === null ? '' : `<span class="open-badge ${open ? 'is-open' : 'is-closed'}">${open ? 'Buka' : 'Tutup'}</span>`}
             </div>
             <p class="text-[11px] font-bold text-crema-600 dark:text-crema-300 mt-0.5"><i class="fa-regular fa-clock text-[9px]"></i> ${esc(o.hours || 'Jam operasional tidak tersedia')}</p>
@@ -746,11 +802,11 @@ async function renderOutletList() {
 function changeOutletPage(delta) { outletDraft.page += delta; renderOutletList(); }
 function confirmLastOutlet() {
     const last = validOutlet(store.get('outlet_' + outletDraft.brand, null));
-    if (last) commitOutlet(outletDraft.brand, last);
+    if (last) { store.set('outlet_manual_' + outletDraft.brand, Date.now()); commitOutlet(outletDraft.brand, last); }
 }
 async function chooseOutlet(id) {
     const o = (await brandOutlets(outletDraft.brand)).find(x => x.id === id);
-    if (o) commitOutlet(outletDraft.brand, o);
+    if (o) { store.set('outlet_manual_' + outletDraft.brand, Date.now()); commitOutlet(outletDraft.brand, o); }
 }
 function commitOutlet(brand, o) {
     closeModal('outletModal');
@@ -760,9 +816,10 @@ function commitOutlet(brand, o) {
     }
     applyOutlet(o);
 }
-function applyOutlet(o) {
+function applyOutlet(o, { silent = false } = {}) {
     const prevPremium = !!(selectedOutlet && selectedOutlet.premium);
-    selectedOutlet = o;
+    const { km, ...clean } = o;
+    o = selectedOutlet = clean;
     store.set('outlet_' + selectedBrand, o);
     if (prevPremium !== !!o.premium && cart.length) {
         const delta = o.premium ? CONFIG.premiumOutletSurcharge : -CONFIG.premiumOutletSurcharge;
@@ -770,6 +827,7 @@ function applyOutlet(o) {
         saveCart();
     }
     renderOutletHeader(); renderMenu(); updateCartUI();
+    if (silent) { closeModal('outletNoticeModal'); return; }
     $('successOutletTitle').innerText = o.name;
     $('successOutletAddr').innerText = o.address || o.city;
     const open = outletStatus(o.hours);
@@ -1162,7 +1220,8 @@ function toggleUsePoints() { usePoints = !usePoints; updateCartUI(); }
 function onOrderMethodChange() {
     const m = $('orderMethod').value;
     $('deliveryAddressSection').classList.toggle('hidden', m === 'Pickup');
-    $('deliveryInfoText').innerText = m === 'Ojol' ? `Biaya Delivery Ojol (maks 4 km) + Bag Fee ${rp(CONFIG.feeDeliveryOjol)} ditambahkan otomatis.` : `Biaya Delivery Tim Kopi Pia ${rp(CONFIG.feeDeliveryTim)} (area tertentu) ditambahkan otomatis.`;
+    $('pickupCourierHint').classList.toggle('hidden', m !== 'Pickup');
+    $('deliveryInfoText').innerText = `Biaya Delivery Ojol (maks 4 km) + Bag Fee ${rp(CONFIG.feeDeliveryOjol)} ditambahkan otomatis.`;
     updateCartUI();
 }
 function fillPickupHours() {
@@ -1214,7 +1273,7 @@ function buildWAText(r, p) {
     if (r.loyalty_disc) L.push(`*DISKON LOYALTY (${loyaltyLevel(r.loyalty_count).level} - Order ke-${Number(r.loyalty_count) + 1}):* -${rp(r.loyalty_disc)}`);
     if (r.share_disc) L.push(`*DISKON SHARE PAKET HEMAT (1 pcs - Bukti Foto Terlampir):* -${rp(r.share_disc)}`);
     if (r.point_disc) L.push(`*DISKON POIN (${r.point_disc} poin):* -${rp(r.point_disc)}`);
-    if (r.delivery) L.push(`*${p.method === 'Ojol' ? 'BIAYA DELIVERY OJOL + BAG' : 'BIAYA DELIVERY TIM NGOPI DULU YUK'}:* ${rp(r.delivery)}`);
+    if (r.delivery) L.push(`*${p.method === 'Ojol' ? 'BIAYA DELIVERY OJOL + BAG' : 'BIAYA DELIVERY'}:* ${rp(r.delivery)}`);
     L.push(`*TOTAL PEMBAYARAN:* ${rp(r.total)}`);
     if (r.cashback) L.push(`*CASHBACK POIN LEVEL (${Math.round(Number(r.cashback_rate) * 100)}%):* +${r.cashback} Poin (Berlaku 2 Bulan)`);
     L.push('', 'Tolong kirimin QRIS / Rekening Pembayaran dong min. Terima kasih! 🙏');
@@ -1698,8 +1757,9 @@ async function init() {
         authMode = 'register';
         return openAccountModal();
     }
+    const nearP = autoSelectNearest(selectedBrand);
     if (store.get('announce_seen', '') !== todayStr()) setTimeout(showAnnouncement, 300);
-    else if (!selectedOutlet) setTimeout(() => openModal('outletNoticeModal'), 300);
+    else nearP.then(ok => { if (!ok && !selectedOutlet) openModal('outletNoticeModal'); });
 }
 document.addEventListener('DOMContentLoaded', init);
 

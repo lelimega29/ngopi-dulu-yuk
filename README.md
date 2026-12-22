@@ -46,6 +46,14 @@ satuan (Paket Hemat & menu Tomoro tetap). Lalu buka **Admin Panel → Harga Menu
 Aman dijalankan ulang: harga jual, stok, dan best seller yang sudah kamu atur tidak ditimpa.
 Foto menu ditampilkan langsung dari server brand; jika suatu foto gagal dimuat, kartu menu menampilkan ikon.
 
+### Outlet terdekat otomatis
+Jalankan `supabase/outlet-koordinat.sql` di SQL Editor → **Run** (menambah kolom `lat`/`lng` dan mengisi koordinat
+1.985 outlet). Saat web/aplikasi dibuka, browser meminta izin lokasi; jika diizinkan, outlet terdekat (maks. 30 km)
+dipilih otomatis untuk brand yang aktif. Lokasi hanya diproses di HP pelanggan, tidak dikirim ke server.
+Pelanggan tetap bisa mengganti outlet manual; pilihan manual dihormati selama 6 jam. Di jendela Pilih Outlet ada
+tombol **Outlet terdekat** dan pilihan kota **📍 Terdekat dari lokasimu** (30 outlet terdekat beserta jaraknya).
+Outlet baru yang ditambahkan tanpa koordinat tetap bisa dipilih manual.
+
 ### Aplikasi HP (PWA)
 Web ini bisa dipasang seperti aplikasi di layar utama HP: `manifest.webmanifest`, ikon di `icons/`, `sw.js`
 (service worker), dan `offline.html`. Pengunjung melihat banner **Pasang aplikasi Kopi Pia** (atau menu ☰ →
