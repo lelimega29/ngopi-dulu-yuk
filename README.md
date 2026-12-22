@@ -86,6 +86,20 @@ File di folder `data-outlet/` (mis. `outlets-jakarta.csv`) sudah sesuai kolom ta
 ID outlet: Kopi Kenangan 100001+, Tomoro Coffee 200001+, Fore Coffee 300001+ (tidak bentrok dengan outlet contoh 1–25).
 Setelah outlet asli masuk, outlet contoh bisa dihapus: `delete from public.outlets where id between 1 and 25;`
 
+## Cetak Pasfoto (`/pasfoto` dan `/pasfoto/admin`)
+
+Pelanggan mengunggah foto, background diganti merah/biru otomatis, ukuran dan jumlah bebas, bayar QRIS, lalu dapat invoice.
+Admin mengecek pembayaran, menyusun foto ke kertas (PDF/JPG/cetak langsung), lalu menekan **Pesanan sudah siap**.
+
+1. Jalankan `supabase/pasfoto.sql` di SQL Editor (setelah `schema.sql`; aman diulang).
+2. Buka `/pasfoto/admin`, login dengan akun admin yang sama, lalu isi harga dan kertas di **Pengaturan**.
+3. Tes tanpa database: `/pasfoto?coba=1` dan `/pasfoto/admin?coba=1` di browser yang sama (keluar: `?coba=0`).
+
+- Jika QRIS diganti, ganti juga `qrisPayload` di `pasfoto/config.js` (atau kosongkan agar memakai gambar `qris.jpg`).
+- Pembayaran dicek manual oleh admin. Konfirmasi otomatis perlu payment gateway (mis. Midtrans/Xendit).
+- Foto pelanggan ada di bucket privat `pasfoto`. Hapus lewat **Selesai → Hapus foto** agar penyimpanan tidak penuh.
+- Mesin AI berjalan di perangkat pengguna dari `vendor/pasfoto/` (±30 MB, diunduh sekali). Lisensi: `vendor/pasfoto/LISENSI.txt`.
+
 ## B. Mengelola data sehari-hari (di Supabase → *Table Editor*)
 
 | Yang ingin diubah | Tabel | Catatan |

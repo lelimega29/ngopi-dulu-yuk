@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cetak Pasfoto Online: Ganti Background Merah & Biru</title>
+<meta name="description" content="Upload foto, ganti background merah atau biru otomatis, pilih ukuran dan jumlah cetak, lalu bayar pakai QRIS.">
+<link rel="icon" href="/icons/favicon-32.png">
+<link rel="stylesheet" href="/pasfoto/gaya.css">
+</head>
+<body>
+<header class="kepala"><a href="/pasfoto" class="merek"><i aria-hidden="true"></i><span id="merek">Cetak Pasfoto</span></a><nav><button type="button" class="tautan" id="riwayat" hidden>Pesanan saya</button></nav></header>
+<p class="spanduk" id="spanduk" hidden></p>
+<main>
+<section id="buat">
+  <h1>Pasfoto siap cetak dari foto HP</h1>
+  <p class="pengantar">Background diganti otomatis, ukuran bebas, bayar pakai QRIS. Foto diproses di HP kamu dan baru dikirim saat kamu memesan.</p>
+  <div id="editor"></div>
+  <form id="form" class="kartu" novalidate>
+    <h2>Data pemesan</h2>
+    <div class="dua"><label>Nama<input name="nama" autocomplete="name" maxlength="60" required></label>
+    <label>Nomor WhatsApp<input name="wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="08…" maxlength="20" required></label></div>
+    <label>Catatan (opsional)<input name="catatan" maxlength="300" placeholder="Misalnya: diambil sore"></label>
+    <div id="harga" class="harga"></div>
+    <p class="salah" id="galat" role="alert"></p>
+    <button class="utama" id="kirim">Pesan dan bayar</button>
+  </form>
+</section>
+<section id="pesanan" hidden></section>
+</main>
+<script src="/vendor/supabase/supabase.js?v=2"></script>
+<script src="/data.js"></script>
+<script src="/pasfoto/config.js"></script>
+<script src="/vendor/pasfoto/qrcode.js"></script>
+<script src="/pasfoto/editor.js"></script>
+<script src="/pasfoto/store.js"></script>
+<script src="/pasfoto/pesan.js"></script>
+</body>
+</html>

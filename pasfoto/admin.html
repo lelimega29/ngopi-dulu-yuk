@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin Pasfoto</title>
+<link rel="icon" href="/icons/favicon-32.png">
+<link rel="stylesheet" href="/pasfoto/gaya.css">
+</head>
+<body class="admin">
+<header class="kepala"><a href="/pasfoto/admin" class="merek"><i aria-hidden="true"></i><span>Admin Pasfoto</span></a>
+<nav id="nav" hidden><button type="button" data-t="pesanan">Pesanan</button><button type="button" data-t="langsung">Cetak langsung</button><button type="button" data-t="atur">Pengaturan</button><button type="button" id="keluar">Keluar</button></nav></header>
+<p class="spanduk" id="spanduk" hidden></p>
+<main>
+<form id="masuk" class="kartu sempit" hidden><h1>Masuk admin</h1><label id="lemail">Email<input name="email" type="email" autocomplete="username"></label><label>Password<input name="pass" type="password" autocomplete="current-password" required></label><p class="salah" role="alert"></p><button class="utama">Masuk</button></form>
+<section id="t-pesanan" hidden><h1>Pesanan</h1><div class="saring" id="saring" role="group" aria-label="Saring status"></div><p class="salah" id="galat" role="alert"></p><div id="gabung" class="gabung" hidden></div><div id="daftar"></div></section>
+<section id="t-langsung" hidden><h1>Cetak langsung</h1><p class="pengantar">Untuk pelanggan yang datang ke tempat. Edit foto lalu susun ke kertas tanpa membuat pesanan.</p><div id="editor"></div><p><button type="button" class="utama" id="susun">Susun ke kertas</button></p></section>
+<section id="t-atur" hidden><h1>Pengaturan</h1><form id="fatur" class="kartu"></form></section>
+</main>
+<dialog id="cetak" aria-labelledby="jcetak"><header><h2 id="jcetak">Susunan cetak</h2><button type="button" class="tautan" id="tutup">Tutup</button></header>
+<div class="cetak-isi"><div class="cetak-atur" id="catur"></div><div class="lembar" id="lembar"></div></div></dialog>
+<dialog id="gambar"><header><h2 id="jgambar"></h2><button type="button" class="tautan" onclick="this.closest('dialog').close()">Tutup</button></header><img id="igambar" alt=""></dialog>
+<div id="area-cetak"></div>
+<script src="/vendor/supabase/supabase.js?v=2"></script>
+<script src="/data.js"></script>
+<script src="/pasfoto/config.js"></script>
+<script src="/pasfoto/tata.js"></script>
+<script src="/pasfoto/editor.js"></script>
+<script src="/pasfoto/store.js"></script>
+<script src="/pasfoto/admin.js"></script>
+</body>
+</html>
