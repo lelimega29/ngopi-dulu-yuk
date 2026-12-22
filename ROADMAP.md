@@ -138,7 +138,7 @@ dengan harga lebih hemat, pesan lewat website, bayar QRIS, ambil sendiri atau di
 - [x] Akun PIN, poin, check-in, loyalty, share promo, lacak pesanan
 - [x] Admin Panel (status pesanan, stok menu) + Supabase dengan RLS
 - [ ] Domain sendiri + Google Analytics/Meta Pixel
-- [ ] Halaman S&K / Privasi lengkap
+- [x] Halaman S&K / Privasi lengkap (`syarat-ketentuan.html`, `kebijakan-privasi.html`)
 - [ ] Data pengumuman di Supabase (`settings` → `announcement`) diganti salam "Sobat Pia"
 
 ---
