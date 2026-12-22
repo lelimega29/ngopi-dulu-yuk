@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kebijakan Privasi — Kopi Pia</title>
+    <meta name="description" content="Kebijakan privasi Kopi Pia: data apa yang kami kumpulkan, untuk apa, dengan siapa dibagikan, berapa lama disimpan, dan hak kamu atas data pribadimu." />
+    <meta name="theme-color" content="#1A1714" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="tailwind.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="data.js"></script>
+    <script src="legal.js"></script>
+</head>
+<body class="bg-kopi-50 text-kopi-900 font-sans">
+
+    <header class="sticky top-0 z-40 header-bar text-white">
+        <div class="max-w-5xl mx-auto px-3 md:px-5 py-2.5 flex items-center justify-between">
+            <a href="./" class="flex items-center gap-2.5 min-w-0">
+                <img src="logo.svg" alt="Logo Kopi Pia" class="h-9 md:h-11 w-auto shrink-0" />
+                <div class="min-w-0">
+                    <p class="font-display font-black text-base md:text-xl leading-none truncate tracking-wide">Kopi <span class="text-crema-400 italic">Pia</span></p>
+                    <p class="text-[10px] md:text-xs text-kopi-200 font-medium leading-tight tracking-wide">Beli kopi murah disini aja</p>
+                </div>
+            </a>
+            <a href="./" class="hero-btn text-xs"><i class="fa-solid fa-arrow-left"></i> Kembali Belanja</a>
+        </div>
+    </header>
+
+    <main class="legal">
+        <article class="legal-card">
+            <span class="mini-chip">DOKUMEN RESMI</span>
+            <h1 class="font-display font-black text-3xl md:text-4xl mt-3">Kebijakan Privasi</h1>
+            <p class="text-xs text-kopi-500 mt-1">Berlaku sejak 22 Desember 2026 · Terakhir diperbarui 22 Desember 2026</p>
+
+            <p class="mt-4">Kopi Pia menghargai privasimu. Kebijakan ini menjelaskan data pribadi apa yang kami kumpulkan saat kamu memakai website dan layanan jasa order Kopi Pia, untuk apa data itu dipakai, dengan siapa dibagikan, dan apa saja hakmu. Kebijakan ini disusun dengan mengacu pada <b>Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi</b> (UU PDP).</p>
+
+            <div class="legal-note"><i class="fa-solid fa-shield-heart"></i> <b>Ringkasnya:</b> kami hanya meminta data yang diperlukan untuk memproses pesanan dan menjalankan program poin. PIN-mu disimpan dalam bentuk terenkripsi (hash). Kami <b>tidak menjual</b> data pribadimu ke siapa pun.</div>
+
+            <nav class="legal-toc" aria-label="Daftar isi">
+                <p class="text-[11px] font-black tracking-wider text-kopi-500 mb-2">DAFTAR ISI</p>
+                <ol>
+                    <li><a href="#pengendali">Pengendali Data</a></li>
+                    <li><a href="#data">Data yang Kami Kumpulkan</a></li>
+                    <li><a href="#tujuan">Tujuan Penggunaan</a></li>
+                    <li><a href="#dasar">Dasar Pemrosesan</a></li>
+                    <li><a href="#berbagi">Berbagi Data</a></li>
+                    <li><a href="#penyimpanan">Lokasi &amp; Lama Penyimpanan</a></li>
+                    <li><a href="#keamanan">Keamanan Data</a></li>
+                    <li><a href="#browser">Penyimpanan di Browser</a></li>
+                    <li><a href="#hak">Hak Kamu</a></li>
+                    <li><a href="#anak">Pengguna di Bawah Umur</a></li>
+                    <li><a href="#perubahan">Perubahan Kebijakan</a></li>
+                    <li><a href="#kontak">Kontak</a></li>
+                </ol>
+            </nav>
+
+            <h2 id="pengendali"><span class="n">1.</span>Pengendali Data</h2>
+            <p>Pengendali data pribadi untuk layanan ini adalah <b>Kopi Pia</b> (nama merchant QRIS: <span data-cfg="qrisMerchant">JASDOR PIA</span>). Untuk urusan data pribadi, kamu bisa menghubungi kami melalui kontak di <a href="#kontak">bagian 12</a>.</p>
+
+            <h2 id="data"><span class="n">2.</span>Data yang Kami Kumpulkan</h2>
+            <table>
+                <thead><tr><th>Jenis data</th><th>Contoh</th><th>Kapan dikumpulkan</th></tr></thead>
+                <tbody>
+                    <tr><td>Identitas &amp; kontak</td><td>Nama, nomor HP / WhatsApp</td><td>Saat membuat akun atau mengirim pesanan</td></tr>
+                    <tr><td>Keamanan akun</td><td>PIN (disimpan sebagai hash, bukan teks asli)</td><td>Saat membuat akun</td></tr>
+                    <tr><td>Alamat</td><td>Alamat lengkap pengiriman dan patokan</td><td>Saat memilih delivery</td></tr>
+                    <tr><td>Pesanan</td><td>Kode order, outlet, menu, catatan, waktu ambil, metode, total bayar, status</td><td>Setiap kali memesan</td></tr>
+                    <tr><td>Program poin</td><td>Saldo dan riwayat poin, check-in harian, level, kode referral</td><td>Saat memakai fitur akun</td></tr>
+                    <tr><td>Foto (opsional)</td><td>Foto profil, screenshot bukti share promo</td><td>Hanya jika kamu mengunggahnya</td></tr>
+                    <tr><td>Percakapan</td><td>Chat WhatsApp dengan admin, bukti pembayaran</td><td>Saat konfirmasi pesanan dan pembayaran</td></tr>
+                </tbody>
+            </table>
+            <p>Kami <b>tidak</b> mengumpulkan nomor KTP, data kartu atau rekening bank, maupun lokasi GPS perangkatmu. Pembayaran QRIS diproses oleh penyedia pembayaran atau bank yang kamu pakai, dan kami hanya menerima notifikasi atau bukti bahwa pembayaran berhasil.</p>
+
+            <h2 id="tujuan"><span class="n">3.</span>Tujuan Penggunaan</h2>
+            <ul>
+                <li>Memproses, membelikan, dan menyiapkan pesananmu di outlet, termasuk mengantarnya jika delivery.</li>
+                <li>Menghubungimu soal konfirmasi pesanan, pembayaran, status, kendala, refund, dan komplain.</li>
+                <li>Menjalankan akun, poin, cashback, check-in, level loyalty, referral, dan promo share.</li>
+                <li>Menampilkan riwayat dan fitur lacak pesanan.</li>
+                <li>Mencegah kecurangan dan penyalahgunaan promo, serta menjaga keamanan layanan.</li>
+                <li>Membuat laporan internal (misalnya jumlah pesanan dan menu terlaris) untuk meningkatkan layanan.</li>
+                <li>Mengirim info promo atau pengumuman, <b>hanya jika kamu bergabung</b> ke saluran WhatsApp kami atau setuju menerimanya. Kamu bisa berhenti kapan saja.</li>
+            </ul>
+
+            <h2 id="dasar"><span class="n">4.</span>Dasar Pemrosesan</h2>
+            <ul>
+                <li><b>Pelaksanaan perjanjian:</b> untuk memproses pesanan yang kamu minta.</li>
+                <li><b>Persetujuan:</b> untuk akun, foto profil, promo share, dan pesan promosi. Persetujuan dapat kamu tarik kapan saja.</li>
+                <li><b>Kepentingan yang sah:</b> untuk keamanan, pencegahan kecurangan, dan laporan internal.</li>
+                <li><b>Kewajiban hukum:</b> misalnya pencatatan transaksi untuk keperluan pajak.</li>
+            </ul>
+
+            <h2 id="berbagi"><span class="n">5.</span>Berbagi Data</h2>
+            <p>Kami hanya membagikan data seperlunya kepada pihak berikut:</p>
+            <ul>
+                <li><b>Outlet brand kopi:</b> detail pesanan, dan nama pemesan bila diperlukan untuk pengambilan.</li>
+                <li><b>Mitra ojek online</b> (misalnya GoSend atau GrabExpress) <b>atau Tim Kopi Pia:</b> nama, nomor HP, dan alamat tujuan untuk pengantaran.</li>
+                <li><b>WhatsApp (Meta):</b> sebagai saluran komunikasi pesanan, yang tunduk pada kebijakan privasi WhatsApp.</li>
+                <li><b>Penyedia teknologi:</b> Supabase (database dan login admin), Vercel (hosting website), serta Google Fonts dan penyedia aset web lain yang dapat menerima alamat IP saat halaman dimuat.</li>
+                <li><b>Aparat atau instansi berwenang,</b> jika diwajibkan oleh hukum.</li>
+            </ul>
+            <p>Kami <b>tidak menjual, menyewakan, atau menukar</b> data pribadimu kepada pihak lain untuk kepentingan pemasaran mereka.</p>
+
+            <h2 id="penyimpanan"><span class="n">6.</span>Lokasi &amp; Lama Penyimpanan</h2>
+            <p>Data disimpan di layanan cloud Supabase yang servernya bisa berada di luar Indonesia (misalnya Singapura). Kami memilih penyedia yang menerapkan standar keamanan yang memadai sesuai ketentuan transfer data dalam UU PDP.</p>
+            <table>
+                <thead><tr><th>Data</th><th>Lama simpan</th></tr></thead>
+                <tbody>
+                    <tr><td>Akun dan profil</td><td>Selama akun aktif, lalu dihapus paling lambat 30 hari setelah permintaan hapus akun</td></tr>
+                    <tr><td>Riwayat pesanan dan transaksi</td><td>Hingga 5 tahun untuk pencatatan keuangan dan pajak</td></tr>
+                    <tr><td>Poin dan check-in</td><td>Selama akun aktif (poin tetap hangus sesuai masa berlakunya)</td></tr>
+                    <tr><td>Bukti share dan foto profil</td><td>Sampai kamu menggantinya atau menghapus akun</td></tr>
+                    <tr><td>Chat WhatsApp</td><td>Hingga 1 tahun, kecuali diperlukan untuk penyelesaian komplain</td></tr>
+                </tbody>
+            </table>
+
+            <h2 id="keamanan"><span class="n">7.</span>Keamanan Data</h2>
+            <ul>
+                <li>PIN disimpan sebagai hash (bcrypt), sehingga admin pun tidak bisa melihat PIN aslimu.</li>
+                <li>Database memakai Row Level Security: data pelanggan dan pesanan tidak bisa dibaca publik dan hanya diakses lewat fungsi server atau oleh admin yang berwenang.</li>
+                <li>Total harga, diskon, dan poin dihitung ulang di server untuk mencegah manipulasi.</li>
+                <li>Koneksi ke website dienkripsi dengan HTTPS.</li>
+            </ul>
+            <p>Tidak ada sistem yang 100% aman. Jika terjadi kegagalan pelindungan data yang berdampak padamu, kami akan memberi tahu kamu dan pihak berwenang paling lambat <b>3×24 jam</b>, sesuai UU PDP.</p>
+
+            <h2 id="browser"><span class="n">8.</span>Penyimpanan di Browser</h2>
+            <p>Website ini tidak memakai cookie iklan atau pelacak pihak ketiga. Kami memakai <b>penyimpanan lokal browser</b> (localStorage) untuk menyimpan sesi login, isi keranjang, outlet terakhir, dan pilihan mode gelap, supaya kamu tidak perlu mengatur ulang setiap kali berkunjung. Data ini bisa kamu hapus lewat pengaturan browser atau dengan logout.</p>
+
+            <h2 id="hak"><span class="n">9.</span>Hak Kamu</h2>
+            <p>Sesuai UU PDP, kamu berhak untuk:</p>
+            <ul>
+                <li>mendapat informasi tentang pemrosesan data pribadimu;</li>
+                <li>mengakses dan meminta salinan data pribadimu;</li>
+                <li>memperbaiki data yang salah atau tidak lengkap;</li>
+                <li>meminta penghapusan akun dan data pribadi;</li>
+                <li>menarik persetujuan, misalnya berhenti menerima promo;</li>
+                <li>mengajukan keberatan atas pemrosesan tertentu.</li>
+            </ul>
+            <p>Ajukan permintaan melalui WhatsApp admin dari nomor yang terdaftar di akun. Kami dapat meminta verifikasi (misalnya PIN atau kode order) dan akan menindaklanjutinya paling lambat <b>3×24 jam</b> sesuai UU PDP. Penghapusan akun membuat poin dan riwayat loyalty ikut hilang.</p>
+
+            <h2 id="anak"><span class="n">10.</span>Pengguna di Bawah Umur</h2>
+            <p>Layanan ini ditujukan untuk pengguna berusia 17 tahun ke atas. Pengguna di bawah 17 tahun sebaiknya memakai layanan dengan izin dan pendampingan orang tua atau wali.</p>
+
+            <h2 id="perubahan"><span class="n">11.</span>Perubahan Kebijakan</h2>
+            <p>Kebijakan ini dapat diperbarui mengikuti perubahan layanan atau peraturan. Versi terbaru selalu tersedia di halaman ini dengan tanggal pembaruan di bagian atas. Untuk perubahan penting, kami akan memberi tahu lewat pengumuman di website.</p>
+
+            <h2 id="kontak"><span class="n">12.</span>Kontak</h2>
+            <ul>
+                <li>WhatsApp Admin: <a data-wa="Halo Admin Kopi Pia, saya mau tanya soal data pribadi saya" href="#" target="_blank" rel="noopener"><span data-cfg="waAdminDisplay">+62 851-1778-7848</span></a></li>
+                <li>Baca juga: <a href="syarat-ketentuan.html">Syarat &amp; Ketentuan</a></li>
+            </ul>
+        </article>
+
+        <p class="text-center text-[11px] text-kopi-500 mt-6 legal-links">
+            <a href="./">Beranda</a> · <a href="syarat-ketentuan.html">Syarat &amp; Ketentuan</a><br>
+            © <span id="yearNow"></span> Kopi Pia. Jasa order kopi independen. Merek yang tercantum milik pemiliknya masing-masing.
+        </p>
+    </main>
+</body>
+</html>

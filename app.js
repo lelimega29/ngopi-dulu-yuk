@@ -324,7 +324,9 @@ const SIDEBAR_ITEMS = [
     ['fa-circle-question', 'FAQ & Info', () => openModal('faqModal')],
     ['fa-star', 'Best Seller', () => openBestSeller()],
     ['fa-id-card', 'Pia Loyalty Card', () => openModal('loyaltyModal')],
-    ['fa-location-dot', 'Ganti Outlet Terdekat', () => openModal('outletModal')]
+    ['fa-location-dot', 'Ganti Outlet Terdekat', () => openModal('outletModal')],
+    ['fa-file-contract', 'Syarat & Ketentuan', () => { location.href = 'syarat-ketentuan.html'; }],
+    ['fa-user-lock', 'Kebijakan Privasi', () => { location.href = 'kebijakan-privasi.html'; }]
 ];
 function renderSidebar() {
     $('sidebarNav').innerHTML = SIDEBAR_ITEMS.map((it, i) =>
