@@ -38,6 +38,13 @@ pesanan, dan admin. Tanpa Supabase, situs tetap jalan dalam mode lokal (data di 
 Jika database dibuat sebelum update ini, jalankan **sekali** isi `supabase/update-outlet-list.sql`
 di SQL Editor (aman, tidak menghapus data). File ini menambah kolom `city` ke tabel `outlets`.
 
+### Import outlet seluruh Indonesia (disarankan)
+Jalankan isi `supabase/import-outlets-indonesia.sql` di SQL Editor → **Run** (aman dijalankan ulang).
+Berisi **1.416 outlet Kopi Kenangan** dan **417 outlet Fore Coffee** dari situs resmi masing-masing brand,
+lengkap dengan kota, alamat, dan jam buka. Outlet yang sudah ada diperbarui; kolom `premium` (Outlet Mahal)
+yang sudah kamu atur tidak diubah. Versi CSV: `data-outlet/outlets-indonesia.csv`.
+Tomoro Coffee belum termasuk (situs resminya tidak memuat daftar outlet), jadi tambahkan manual di tabel `outlets` (ID 200001+).
+
 ### Import daftar outlet asli (CSV)
 File di folder `data-outlet/` (mis. `outlets-jakarta.csv`) sudah sesuai kolom tabel `outlets`.
 *Table Editor → outlets → Insert → Import data from CSV* → pilih file → Import.
