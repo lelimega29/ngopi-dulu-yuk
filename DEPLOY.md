@@ -136,6 +136,20 @@ Layanan email akan memberi record **MX** dan **TXT** untuk dipasang di DNS. Reco
 
 ---
 
+## 6b. Daftarkan ke Google Search Console
+1. Buka **search.google.com/search-console** → login Google → **Tambahkan properti**.
+2. Pilih jenis **Domain** (kiri), isi `kopipia.my.id` → **Lanjutkan**.
+3. Google menampilkan record **TXT** (`google-site-verification=...`). Salin.
+4. Rumahweb → Domain → `kopipia.my.id` → **Manajemen DNS** → **Tambah Record Baru**:
+   Domain **kosong**, TTL `3600`, Tipe **TXT**, isi = teks dari Google → **Tambah Record**.
+   Jangan hapus record A dan CNAME yang sudah ada.
+5. Kembali ke Search Console → **Verifikasi**. Jika belum berhasil, tunggu 15–60 menit lalu coba lagi.
+6. Menu **Peta Situs** → isi `https://www.kopipia.my.id/sitemap.xml` → **Kirim**.
+7. Menu **Pemeriksaan URL** → isi `https://www.kopipia.my.id/` → **Minta Pengindeksan**.
+
+Web baru biasanya mulai muncul di Google dalam beberapa hari sampai 2 minggu. Alamat `ngopi-dulu-yuk.vercel.app`
+diberi header `noindex` agar Google tidak menganggapnya duplikat.
+
 ## 7. Mengatasi masalah
 
 | Masalah | Penyebab & solusi |

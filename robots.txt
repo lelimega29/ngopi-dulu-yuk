@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /?admin=1
+Disallow: /offline
 
 Sitemap: https://www.kopipia.my.id/sitemap.xml
