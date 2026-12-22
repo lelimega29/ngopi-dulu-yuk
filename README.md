@@ -1,6 +1,6 @@
 # Kopi Pia — Web Jasa Order Kopi
 
-*Beli kopi murah disini aja.* Roadmap bisnis: [`ROADMAP.md`](ROADMAP.md) · Deploy & domain sendiri: [`DEPLOY.md`](DEPLOY.md)
+*Beli kopi murah disini aja.* Roadmap bisnis: [`ROADMAP.md`](ROADMAP.md) · Deploy & domain sendiri: [`DEPLOY.md`](DEPLOY.md) · Strategi marketing: [MARKETING.md](MARKETING.md)
 
 Situs statis (HTML + CSS + JS) yang terhubung ke **Supabase** untuk menu, outlet, akun, poin,
 pesanan, dan admin. Tanpa Supabase, situs tetap jalan dalam mode lokal (data di browser saja).
