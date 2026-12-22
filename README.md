@@ -46,6 +46,14 @@ satuan (Paket Hemat & menu Tomoro tetap). Lalu buka **Admin Panel → Harga Menu
 Aman dijalankan ulang: harga jual, stok, dan best seller yang sudah kamu atur tidak ditimpa.
 Foto menu ditampilkan langsung dari server brand; jika suatu foto gagal dimuat, kartu menu menampilkan ikon.
 
+### Aplikasi HP (PWA)
+Web ini bisa dipasang seperti aplikasi di layar utama HP: `manifest.webmanifest`, ikon di `icons/`, `sw.js`
+(service worker), dan `offline.html`. Pengunjung melihat banner **Pasang aplikasi Kopi Pia** (atau menu ☰ →
+**Install Aplikasi Kopi Pia**): Android langsung install, iPhone diberi petunjuk *Bagikan → Tambahkan ke Layar Utama*.
+Tekan lama ikon aplikasi untuk pintasan: Lacak Pesanan, Best Seller, Ganti Outlet, Check-in.
+Data menu, harga, outlet, dan pesanan tidak disimpan oleh service worker, jadi selalu terbaru.
+Jika suatu saat mengubah daftar file di `SHELL` pada `sw.js`, naikkan juga `VERSION` (mis. `kopipia-v2`).
+
 ### Kelola menu & jam buka outlet dari Admin Panel
 Jalankan **sekali** `supabase/admin-editor.sql` di SQL Editor → **Run** (membuat nomor id otomatis untuk menu baru
 dan tempat penyimpanan foto menu). Setelah itu di **Admin Panel**:
