@@ -817,8 +817,12 @@
                 <i class="fa-solid fa-lock text-4xl text-crema-400"></i>
                 <h2 class="font-display font-black text-2xl mt-3">🔐 Admin Only</h2>
                 <p class="text-sm text-kopi-300 mb-4">Masukkan password untuk mengelola order</p>
-                <input type="email" id="adminEmailInput" placeholder="Email admin (akun Supabase Auth)" class="admin-input hidden mb-2" autocomplete="username">
-                <input type="password" id="adminPasswordInput" placeholder="Masukkan password..." class="admin-input" autocomplete="current-password" onkeypress="if(event.key==='Enter') unlockAdmin()">
+                <input type="email" id="adminEmailInput" placeholder="Email admin (akun Supabase Auth)" class="admin-input hidden mb-2" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
+                <div class="relative">
+                    <input type="password" id="adminPasswordInput" placeholder="Masukkan password..." class="admin-input !pr-12" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" onkeypress="if(event.key==='Enter') unlockAdmin()">
+                    <button type="button" id="adminPwToggle" onclick="toggleAdminPassword()" class="pw-toggle" title="Tampilkan password" aria-label="Tampilkan password"><i class="fa-solid fa-eye"></i></button>
+                </div>
+                <label class="flex items-center justify-center gap-2 mt-2 text-[11px] text-kopi-300 cursor-pointer select-none"><input type="checkbox" id="adminPwCheck" onchange="toggleAdminPassword(this.checked)" class="w-3.5 h-3.5"> Tampilkan password</label>
                 <button onclick="unlockAdmin()" class="btn-primary w-full mt-3"><i class="fa-solid fa-unlock"></i> Buka Dashboard</button>
             </div>
             <div id="adminDashboard" class="hidden">

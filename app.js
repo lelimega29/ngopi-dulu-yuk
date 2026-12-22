@@ -1275,10 +1275,18 @@ function closeAdminPanel() {
     document.body.style.overflow = '';
     if (location.search.includes('admin')) history.replaceState(null, '', location.pathname);
 }
+function toggleAdminPassword(show) {
+    const inp = $('adminPasswordInput');
+    if (typeof show !== 'boolean') show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    $('adminPwCheck').checked = show;
+    $('adminPwToggle').innerHTML = `<i class="fa-solid ${show ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+    $('adminPwToggle').title = show ? 'Sembunyikan password' : 'Tampilkan password';
+}
 async function unlockAdmin() {
     const btn = document.querySelector('#adminLock .btn-primary');
     await withBusy(btn, async () => {
-        try { await API.adminLogin($('adminEmailInput').value.trim(), $('adminPasswordInput').value); $('adminPasswordInput').value = ''; showAdminDashboard(); }
+        try { await API.adminLogin($('adminEmailInput').value.trim().toLowerCase(), $('adminPasswordInput').value); $('adminPasswordInput').value = ''; toggleAdminPassword(false); showAdminDashboard(); }
         catch (e) { showToast(errMsg(e)); }
     });
 }

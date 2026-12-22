@@ -515,3 +515,5 @@ select.field { cursor: pointer; }
 .price-input { width: 76px; background: transparent; color: #fff; font-weight: 800; font-size: 13px; padding: 6px 0; outline: none; text-align: right; }
 .price-input-wrap:focus-within { border-color: #D4B37A; }
 #adminPriceSaveBtn:disabled { opacity: .45; cursor: not-allowed; }
+.pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 10px; color: #C9B79C; }
+.pw-toggle:hover { background: rgba(255, 255, 255, .08); color: #fff; }
