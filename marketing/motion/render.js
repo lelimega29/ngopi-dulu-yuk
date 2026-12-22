@@ -1,6 +1,6 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const { execFileSync } = require('child_process');
 const [,, scenesFile, outFile] = process.argv;
-const FPS = 30, dir = '/tmp/claude-0/s/305899224978/scratchpad/motion/frames';
+const FPS = 30, dir = require('os').tmpdir() + '/kopipia-frames';
 (async () => {
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
   const html = fs.readFileSync(__dirname + '/motion.html', 'utf8').replace('__LOGO__', fs.readFileSync(__dirname + '/../../logo.svg', 'utf8')).replace('__SCENES__', fs.readFileSync(scenesFile, 'utf8'));
